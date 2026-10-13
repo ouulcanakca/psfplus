@@ -27,29 +27,45 @@ tarih_metni <- function(gun, saat) {
   sub("(\\d{2})(\\d{2})$", "\\1:\\2", format(z, "%Y-%m-%dT%H:%M:%S%z"))
 }
 
-# Bir servisten bir aylık veri, sonuç: date ve deger sütunlu tablo
-ay_indir <- function(servis, alan, ilk, son, tgt) {
+# İndirilen yıllar burada saklanıyor. Betik yarıda kalırsa tekrar çalıştırıldığında kaldığı yerden devam eder.
+klasor <- "data-raw/epias_parcalar"
+dir.create(klasor, showWarnings = FALSE)
+
+# Bir servisten iki tarih arasındaki veri, sonuç: date ve deger sütunlu tablo
+istek <- function(servis, alan, ilk, son, tgt) {
   yanit <- request(paste0("https://seffaflik.epias.com.tr/electricity-service/v1/consumption/data/", servis)) |>
     req_headers(TGT = tgt, Accept = "application/json") |>
-    req_body_json(list(startDate = tarih_metni(ilk, "00:00:00"), endDate = tarih_metni(son, "23:00:00"),
-                       page = list(number = 1, size = 1000))) |>
-    req_retry(max_tries = 3) |>
+    req_body_json(list(startDate = tarih_metni(ilk, "00:00:00"), endDate = tarih_metni(son, "23:00:00"))) |>
+    req_retry(max_tries = 5, backoff = function(i) 30 * i) |>   # 429 (çok fazla istek) gelirse bekleyip tekrar dener
     req_perform() |>
     resp_body_json(simplifyVector = TRUE)
-  if (!is.null(yanit$page$total) && yanit$page$total > 1000)
-    stop(format(ilk), " ayında 1000'den fazla satır var, sayfalama gerekiyor.")
+  Sys.sleep(3)   # servisi yormamak için istekler arasında kısa bekleme
+  beklenen <- as.numeric(son - ilk + 1) * 24
+  if (length(yanit$items$date) < 0.9 * beklenen)
+    stop(servis, " için ", format(ilk), " ile ", format(son), " arasında ", length(yanit$items$date),
+         " satır geldi, yaklaşık ", beklenen, " bekleniyordu.")
   data.frame(date = yanit$items$date, deger = yanit$items[[alan]])
 }
 
-seri_indir <- function(servis, alan, tgt) {
-  aylar <- seq(as.Date(format(baslangic, "%Y-%m-01")), bitis, by = "month")
-  parcalar <- lapply(seq_along(aylar), function(i) {
-    son <- min(seq(aylar[i], by = "month", length.out = 2)[2] - 1, bitis)
-    cat(servis, format(aylar[i], "%Y-%m"), "\r")
-    ay_indir(servis, alan, aylar[i], son, tgt)
+# Bir yıllık veri. Servis bir yıllık aralığı kabul etmezse yıl aylara bölünür.
+yil_indir <- function(servis, alan, yil, tgt) {
+  dosya <- file.path(klasor, paste0(servis, "_", yil, ".rds"))
+  if (file.exists(dosya) && yil < as.integer(format(bitis, "%Y")))
+    return(readRDS(dosya))
+  ilk <- max(as.Date(paste0(yil, "-01-01")), baslangic)
+  son <- min(as.Date(paste0(yil, "-12-31")), bitis)
+  cat("İndiriliyor:", servis, yil, "\n")
+  parca <- tryCatch(istek(servis, alan, ilk, son, tgt), httr2_http_400 = function(e) {
+    aylar <- seq(ilk, son, by = "month")
+    do.call(rbind, lapply(aylar, function(a) istek(servis, alan, a, min(seq(a, by = "month", length.out = 2)[2] - 1, son), tgt)))
   })
-  cat("\n")
-  do.call(rbind, parcalar)
+  saveRDS(parca, dosya)
+  parca
+}
+
+seri_indir <- function(servis, alan, tgt) {
+  yillar <- as.integer(format(baslangic, "%Y")):as.integer(format(bitis, "%Y"))
+  do.call(rbind, lapply(yillar, function(y) yil_indir(servis, alan, y, tgt)))
 }
 
 # Ham seriyi her gün 24 saat olacak biçimde düzenler (dilim 1 = 00:00 ile 01:00 arası)
@@ -83,31 +99,39 @@ saatlik_duzenle <- function(ham, ad) {
   izgara
 }
 
-# 1. Giriş. Alınan TGT bilgisi 2 saat geçerli.
-kullanici <- Sys.getenv("EPIAS_KULLANICI")
-if (kullanici == "") kullanici <- readline("EPİAŞ kullanıcı adı (e-posta): ")
-tgt <- request("https://giris.epias.com.tr/cas/v1/tickets") |>
-  req_headers(Accept = "text/plain") |>
-  req_body_form(username = kullanici, password = askpass::askpass("EPİAŞ şifresi: ")) |>
-  req_perform() |>
-  resp_body_string()
+# 1. Giriş. TGT bilgisi 2 saat geçerli. Betik aynı R oturumunda tekrar çalıştırılırsa yeniden giriş yapılmaz.
+if (!exists("epias_tgt") || difftime(Sys.time(), epias_tgt$zaman, units = "mins") > 100) {
+  kullanici <- Sys.getenv("EPIAS_KULLANICI")
+  if (kullanici == "") kullanici <- readline("EPİAŞ kullanıcı adı (e-posta): ")
+  epias_tgt <- list(zaman = Sys.time(), deger = request("https://giris.epias.com.tr/cas/v1/tickets") |>
+                      req_headers(Accept = "text/plain") |>
+                      req_body_form(username = kullanici, password = askpass::askpass("EPİAŞ şifresi: ")) |>
+                      req_perform() |>
+                      resp_body_string())
+}
+tgt <- epias_tgt$deger
 
-# 2. Aylık parçalar halinde indirme
+# 2. Yıllık parçalar halinde indirme. Tahmin planı indirilemezse tüketim yine kaydedilir.
 ham_tuketim <- seri_indir("realtime-consumption", "consumption", tgt)
-ham_plan <- seri_indir("load-estimation-plan", "lep", tgt)
-cat("İndirilen satır sayısı: tüketim", nrow(ham_tuketim), "| tahmin planı", nrow(ham_plan), "\n")
+ham_plan <- tryCatch(seri_indir("load-estimation-plan", "lep", tgt), error = function(e) {
+  message("Yük Tahmin Planı indirilemedi, sadece tüketim kaydediliyor: ", conditionMessage(e))
+  NULL
+})
+cat("İndirilen satır sayısı: tüketim", nrow(ham_tuketim), "| tahmin planı", NROW(ham_plan), "\n")
 saveRDS(list(tuketim = ham_tuketim, plan = ham_plan), "data-raw/epias_ham.rds")
 
 # 3. Düzenleme ve kontrol
-tuketim <- saatlik_duzenle(ham_tuketim, "yuk")
-plan <- saatlik_duzenle(ham_plan, "yuk_tahmin_plani")
-epias_yuk <- merge(tuketim[, c("tarih", "dilim", "zaman", "yuk")], plan[, c("tarih", "dilim", "yuk_tahmin_plani")],
-                   by = c("tarih", "dilim"), all.x = TRUE)
-epias_yuk <- epias_yuk[order(epias_yuk$tarih, epias_yuk$dilim), ]
+epias_yuk <- saatlik_duzenle(ham_tuketim, "yuk")[, c("tarih", "dilim", "zaman", "yuk")]
+if (!is.null(ham_plan)) {
+  plan <- saatlik_duzenle(ham_plan, "yuk_tahmin_plani")
+  epias_yuk <- merge(epias_yuk, plan[, c("tarih", "dilim", "yuk_tahmin_plani")], by = c("tarih", "dilim"), all.x = TRUE)
+  epias_yuk <- epias_yuk[order(epias_yuk$tarih, epias_yuk$dilim), ]
+}
 rownames(epias_yuk) <- NULL
 gun_kontrol(epias_yuk, 24)
-cat("Tarih aralığı:", format(min(epias_yuk$tarih)), "ile", format(max(epias_yuk$tarih)),
-    "| tahmin planı olmayan saat:", sum(is.na(epias_yuk$yuk_tahmin_plani)), "\n")
+cat("Tarih aralığı:", format(min(epias_yuk$tarih)), "ile", format(max(epias_yuk$tarih)), "\n")
+if (!is.null(epias_yuk$yuk_tahmin_plani))
+  cat("Tahmin planı olmayan saat:", sum(is.na(epias_yuk$yuk_tahmin_plani)), "\n")
 
 dir.create("data-raw/temiz", showWarnings = FALSE)
 saveRDS(epias_yuk, "data-raw/temiz/epias_yuk.rds")

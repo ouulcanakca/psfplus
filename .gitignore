@@ -11,3 +11,4 @@ makale/*.blg
 makale/*_files/
 makale/*.tex
 makale/psfplus.R
+data-raw/epias_parcalar/
