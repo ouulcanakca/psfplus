@@ -1,3 +1,6 @@
 ^.*\.Rproj$
 ^\.Rproj\.user$
 ^README\.md$
+^karsilastirma$
+^makale$
+^data-raw$
