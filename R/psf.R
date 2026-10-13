@@ -46,7 +46,8 @@ psf <- function (data, k = seq(2,10), w = seq(1,10), cycle = NULL, nstart = 25, 
   cycle = prepared$cycle
 
   # Step 4. Normalize data.
-  dmin = min(dataset); dmax = max(dataset)
+  dmin = min(dataset)
+  dmax = max(dataset)
   dataset = as.data.table((dataset - dmin) / (dmax - dmin))
 
   # Steps 5 and 6. Find optimal number (K) of clusters and window size (W)

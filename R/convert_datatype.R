@@ -8,7 +8,7 @@ convert_datatype <- function(data, value_col = NULL) {
       value_col = numeric_cols[length(numeric_cols)]
       if (ncol(data) > 1)
         warning(paste0("Data frame with several columns, using column '", value_col,
-                       "' as the series. Set value_col to choose another one."))
+                       "' as the series. Set value_col to choose another one."), call. = FALSE)
     }
     else if (is.character(value_col) && !(value_col %in% names(data)))
       stop(paste0("Column '", value_col, "' not found in the data frame."))

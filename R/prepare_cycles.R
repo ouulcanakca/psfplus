@@ -13,7 +13,7 @@ prepare_cycles <- function (data, cycle, na_action, value_col = NULL) {
   # The oldest values are cut, so that the series still ends with the latest observation.
   fit = nrow(series) %% cycle
   if (fit > 0) {
-    warning(paste("Time series length is not multiple of", cycle, ". Cutting first", fit, "values!"))
+    warning(paste("Time series length is not multiple of", cycle, ". Cutting first", fit, "values!"), call. = FALSE)
     series = series[(fit + 1):.N]
   }
   if (nrow(series) < 2 * cycle)
@@ -39,7 +39,7 @@ handle_na <- function (cycles, na_action) {
     if (length(na_rows) > nrow(cycles) - 2)
       stop(found, ". Too few complete cycles are left after dropping them.")
     cycles = cycles[-na_rows, , drop = FALSE]
-    warning(found, ". These cycles were dropped.")
+    warning(found, ". These cycles were dropped.", call. = FALSE)
   }
   else {
     x = as.vector(t(cycles))
@@ -48,7 +48,7 @@ handle_na <- function (cycles, na_action) {
       stop(found, ". Not enough values to interpolate.")
     x[-known] = approx(known, x[known], xout = which(is.na(x)), rule = 2)$y
     cycles = t(matrix(x, nrow = ncol(cycles)))
-    warning(found, ". They were filled by linear interpolation.")
+    warning(found, ". They were filled by linear interpolation.", call. = FALSE)
   }
 
   return(cycles)

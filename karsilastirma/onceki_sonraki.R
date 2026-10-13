@@ -16,7 +16,10 @@ dene <- function(ifade) {
   uyarilar <- character()
   sonuc <- withCallingHandlers(
     tryCatch(ifade, error = function(e) structure(conditionMessage(e), class = "hata")),
-    warning = function(w) { uyarilar <<- c(uyarilar, conditionMessage(w)); invokeRestart("muffleWarning") })
+    warning = function(w) {
+      uyarilar <<- c(uyarilar, conditionMessage(w))
+      invokeRestart("muffleWarning")
+    })
   list(sonuc = sonuc, uyarilar = uyarilar, hata = inherits(sonuc, "hata"))
 }
 
