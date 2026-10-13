@@ -6,11 +6,13 @@ export(psf)
 import(data.table)
 importFrom(cluster,silhouette)
 importFrom(graphics,points)
-importFrom(stats,dist)
-importFrom(stats,frequency)
-importFrom(stats,is.ts)
-importFrom(stats,kmeans)
-importFrom(stats,start)
-importFrom(stats,time)
-importFrom(stats,ts)
-importFrom(stats,window)
+importFrom(stats,
+  dist,
+  frequency,
+  is.ts,
+  kmeans,
+  start,
+  time,
+  ts,
+  window
+)
