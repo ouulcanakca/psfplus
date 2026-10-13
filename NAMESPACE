@@ -2,6 +2,8 @@
 
 S3method(plot,psf)
 S3method(predict,psf)
+S3method(print,psf_evaluation)
+export(evaluate)
 export(psf)
 import(data.table)
 importFrom(cluster,silhouette)
