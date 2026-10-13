@@ -12,6 +12,59 @@ Paket klasöründe:
 devtools::install()
 ```
 
+Kontrol için (Rtools gerekmez, paket derlenen kod içermiyor):
+
+```r
+options(buildtools.check = function(action) TRUE)
+devtools::check()
+```
+
+## PSF 0.5'e göre değişiklikler
+
+| Sorun | PSF 0.5 | psfplus |
+|---|---|---|
+| Eksik değer | Kümeleme hata veriyor | `na_action = "drop"` eksik değerli günleri çıkarır, `"interpolate"` komşu değerlerden doldurur, ikisi de uyarı verir |
+| Tekrarlanabilirlik | Aynı veriyle farklı tahminler | `nstart = 25` ve `seed = 1` ile her çalıştırmada aynı sonuç |
+| Uzunluk döngünün katı değil | En yeni değerler atılıyor | En eski değerler atılıyor |
+| Çok sütunlu tablo | Sütunlar alt alta birleşiyor | `value_col` ile seçilen sütun |
+| `ts` verisinde döngü | Kullanıcının değeri yok sayılıyor | Kullanıcının değeri geçerli |
+| Değerlendirme | Yok | `evaluate()` |
+
+Aynı örneklerin iki paketle çalıştırılmış hali `karsilastirma/ozet.md` dosyasında, betiği `karsilastirma/onceki_sonraki.R`.
+
+```r
+library(psfplus)
+p <- psf(nottem)
+predict(p, n.ahead = 12)
+
+# son 3 döngüyü (nottem için 3 yıl) tahmin edip RMSE ve MAPE hesaplar
+evaluate(nottem, test_days = 3, naive_lag = 1)
+```
+
+## Veriler
+
+`data-raw/` klasöründeki betikler verileri hazırlar, her günün eksiksiz olduğunu kontrol eder ve sonucu `data-raw/temiz/` klasörüne kaydeder. Betikler paket klasöründe çalıştırılır.
+
+| Betik | Veri | Çıktı |
+|---|---|---|
+| `data-raw/vic_elec.R` | Avustralya, Victoria, yarım saatlik, 2012 ile 2014 (tsibbledata) | `vic_elec_yuk.rds`, 1.095 gün |
+| `data-raw/taylor.R` | İngiltere ve Galler, yarım saatlik, Haziran ile Ağustos 2000 (forecast) | `taylor_yuk.rds`, 84 gün |
+| `data-raw/epias.R` | Türkiye, saatlik tüketim ve EPİAŞ Yük Tahmin Planı, 2016'dan bugüne | `epias_yuk.rds` |
+
+EPİAŞ servisi giriş istediği için `epias.R` kullanıcı adını ve şifreyi konsoldan sorar ve hiçbir yere kaydetmez:
+
+```r
+source("data-raw/epias.R")
+```
+
+## Makale
+
+Makale rjtools ile `makale/psfplus.Rmd` dosyasında yazılıyor, kaynakça `makale/RJreferences.bib`. HTML ve PDF için:
+
+```r
+source("makale/derle.R")
+```
+
 ## Kaynak
 
 Bokde, N., Asencio-Cortés, G., Martínez-Álvarez, F. ve Kulat, K. (2017). PSF: Introduction to R Package for Pattern Sequence Based Forecasting Algorithm. The R Journal, 9(1). https://doi.org/10.32614/RJ-2017-021

@@ -2,3 +2,12 @@
 .Rhistory
 .RData
 *.Rcheck/
+makale/*.log
+makale/*.knit.md
+makale/*.aux
+makale/*.out
+makale/*.bbl
+makale/*.blg
+makale/*_files/
+makale/*.tex
+makale/psfplus.R
