@@ -102,13 +102,13 @@ Paket üç elektrik yükü verisiyle sınanacaktır (Tablo \@ref(tab:veriler)). 
 
 | Veri | Bölge | Dönem | Gün sayısı | Günlük değer | Kaynak |
 |:-----|:------|:------|:-----------|:-------------|:-------|
-| Gerçek Zamanlı Tüketim | Türkiye | 1 Ocak 2016'dan bugüne | yaklaşık 3.900 | 24 | @epias |
+| Gerçek Zamanlı Tüketim | Türkiye | 1 Ocak 2016 ile 12 Ekim 2026 | 3.938 | 24 | @epias |
 | `vic_elec` | Avustralya, Victoria | 1 Ocak 2012 ile 30 Aralık 2014 | 1.095 | 48 | @R-tsibbledata |
 | `taylor` | İngiltere ve Galler | 5 Haziran ile 27 Ağustos 2000 | 84 | 48 | @taylor2003, @hyndman2008forecast |
 
 Table: (\#tab:veriler) Uygulamada kullanılacak veri setleri.
 
-`vic_elec` serisi Melbourne yerel saatindedir ve yaz saati geçişlerinde yerel günler 46 ya da 50 değer içerir. Seri, elektrik piyasasının kullandığı ve yaz saati uygulamayan AEST saatine (UTC+10) çevrildiğinde her gün 48 değer içermektedir. Türkiye 2016'da yaz saatine geçtiği için 27 Mart 2016 günü 23 saat sürmüştür. EPİAŞ verisinde bu günün eksik saati komşu saatlerden doğrusal olarak doldurulmaktadır. EPİAŞ betiği tüketimle birlikte EPİAŞ'ın ertesi gün için yayımladığı Yük Tahmin Planı'nı da indirmektedir. Bu plan, Türkiye verisinde psfplus tahminlerinin karşılaştırılacağı bir ölçüttür.
+`vic_elec` serisi Melbourne yerel saatindedir ve yaz saati geçişlerinde yerel günler 46 ya da 50 değer içerir. Seri, elektrik piyasasının kullandığı ve yaz saati uygulamayan AEST saatine (UTC+10) çevrildiğinde her gün 48 değer içermektedir. Türkiye 27 Mart 2016'da yaz saatine geçtiği için bu gün 23 saat sürmüştür. EPİAŞ verisinde bu günün 02:00 saati için 0 yazılmış, 04:00 saati ise iki kez verilmiştir. Ülke tüketimi sıfır olamayacağı için 0 eksik değer sayılmış, tekrar eden satır çıkarılmış ve 02:00 ile 03:00 saatleri komşu saatlerden doğrusal olarak doldurulmuştur. Tüketimle birlikte EPİAŞ'ın ertesi gün için yayımladığı Yük Tahmin Planı da indirilmiştir. Planda beş gün eksik ya da sıfır olduğu için bu günler eksik bırakılmıştır. Plan, gerçekleşen tüketimden ortalama yüzde 2,8 sapmaktadır (MAPE). Bu değer, Türkiye verisinde psfplus tahminlerinin karşılaştırılacağı ölçüttür.
 
 ## Sonuçlar
 
