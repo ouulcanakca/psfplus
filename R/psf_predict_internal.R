@@ -1,4 +1,4 @@
-psf_predict <- function (dataset, k, w, n.ahead, cycle) {
+psf_predict <- function (dataset, k, w, n.ahead, cycle, nstart = 1) {
   temp = copy(dataset)
   n.ahead.cycles = n.ahead / cycle  # Assuming that n.ahead.cycles >= 1
 
@@ -6,7 +6,7 @@ psf_predict <- function (dataset, k, w, n.ahead, cycle) {
   while (n <= n.ahead.cycles) {
 
     # Step 1. Dataset clustering (if window size was not reduced).
-    if (cw == w) clusters = as.data.table(kmeans(temp, k)$cluster)
+    if (cw == w) clusters = as.data.table(kmeans(temp, k, nstart = nstart)$cluster)
 
     # Step 2. Take the cluster pattern of the test.
     pattern = clusters[(.N - cw + 1):.N]

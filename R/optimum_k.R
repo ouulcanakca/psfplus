@@ -2,7 +2,7 @@
 #' @importFrom cluster silhouette
 #' @importFrom stats dist kmeans
 #' 
-optimum_k <- function (dataset, k_values) {
+optimum_k <- function (dataset, k_values, nstart = 1) {
 
   # Step 1. Store number of instances and their distance matrix.
   n = nrow(dataset); d = dist(dataset)
@@ -13,7 +13,7 @@ optimum_k <- function (dataset, k_values) {
     if (k > 1 & k < n) {
 
       # 2.1a Using algorithm kMeans for clustering.
-      cl = kmeans(dataset, k)
+      cl = kmeans(dataset, k, nstart = nstart)
       clusters = cl$cluster
 
       # 2.1b Using algorithm PAM for clustering.

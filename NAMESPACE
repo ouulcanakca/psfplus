@@ -7,6 +7,7 @@ import(data.table)
 importFrom(cluster,silhouette)
 importFrom(graphics,points)
 importFrom(stats,
+  approx,
   dist,
   frequency,
   is.ts,

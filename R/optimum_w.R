@@ -1,4 +1,4 @@
-optimum_w <- function (dataset, k, w_values, cycle) {
+optimum_w <- function (dataset, k, w_values, cycle, nstart = 1) {
 
   # Step 1. Take validation test out from training.
   test = dataset[.N]
@@ -11,7 +11,7 @@ optimum_w <- function (dataset, k, w_values, cycle) {
     if (w > 0 & w < n) {
 
       # 2.1 Perform prediction with the current 'w' value.
-      pred = psf_predict(training, k, w, cycle, cycle)
+      pred = psf_predict(training, k, w, cycle, cycle, nstart)
 
       # 2.2 Evaluate error and update the minimum.
       err = sum(abs(pred - test)) / cycle

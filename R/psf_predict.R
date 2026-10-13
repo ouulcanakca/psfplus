@@ -25,8 +25,9 @@ predict.psf <- function (object, n.ahead = 1, ...) {
     warning(paste("Prediction horizon is not multiple of", object$cycle, ". Using", n.ahead, "as prediction horizon!"))
   }
 
-  # Step 2. Call internal function to make predictions.
-  res <- psf_predict(object$train_data, object$k, object$w, n.ahead, object$cycle)
+  # Step 2. Call internal function to make predictions (with the seed and starts of the model).
+  nstart <- if (is.null(object$nstart)) 1 else object$nstart
+  res <- run_with_seed(object$seed, psf_predict(object$train_data, object$k, object$w, n.ahead, object$cycle, nstart))
 
   # Step 3. Compose the final result.
   res <- as.vector(t(res))[1:original.n.ahead]
