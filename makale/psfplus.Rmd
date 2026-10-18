@@ -2,7 +2,7 @@
 title: "psfplus: Elektrik Yükü Tahmini için PSF Tabanlı Bir R Paketi"
 date: "2026-10-17"
 abstract: >
-  PSF (Pattern Sequence based Forecasting) algoritması seriyi günlere böler, günleri kümeler ve son günlerin küme dizisini geçmişte arayarak ertesi günü tahmin eder. Algoritmanın R paketi PSF'nin son sürümü 0.5'tir (2022). Bu sürüm seride tek bir eksik değer olduğunda hata veriyor, kmeans'i tek başlangıçla çalıştırdığı için aynı veriyle farklı tahminler üretebiliyor ve bazı veri biçimlerini yanlış okuyor. Bu çalışmada PSF 0.5'in kodundan başlatılan psfplus paketi tanıtılıyor. psfplus bu sorunları düzeltiyor ve tahminleri geçmiş günler üzerinde RMSE ve MAPE ile ölçen evaluate() fonksiyonunu ekliyor. Sonraki aşamada tahmin aralığı ve takvim bilgisi eklenecek, paket Türkiye, Avustralya ve İngiltere elektrik yükü verileriyle test edilecek.
+  PSF (Pattern Sequence based Forecasting) algoritması seriyi günlere böler, günleri kümeler ve son günlerin küme dizisini geçmişte arayarak ertesi günü tahmin eder. Algoritmanın R paketi PSF'nin son sürümü 0.5'tir (2022). Bu sürüm seride tek bir eksik değer olduğunda hata veriyor, seri uzunluğu döngünün katı değilse en yeni değerleri atıyor ve bazı veri biçimlerini yanlış okuyor. Bu çalışmada PSF 0.5'in kodundan başlatılan psfplus paketi tanıtılıyor. psfplus bu sorunları düzeltiyor ve tahminleri geçmiş günler üzerinde RMSE ve MAPE ile ölçen evaluate() fonksiyonunu ekliyor. Sonraki aşamada tahmin aralığı ve takvim bilgisi eklenecek, paket Türkiye, Avustralya ve İngiltere elektrik yükü verileriyle test edilecek.
 draft: true
 author:
   - name: Oğulcan Akca
@@ -37,7 +37,7 @@ virgul <- function(x) format(round(x, 2), nsmall = 2, decimal.mark = ",")
 
 Elektrik yükü tahmini üretim planlaması ve elektrik piyasası için gereklidir. Saatlik yük serilerinde günlük ve haftalık tekrar vardır ve benzer günlerin yük eğrileri de benzerdir. PSF (Pattern Sequence based Forecasting) algoritması bu benzerliği kullanır. Algoritma önce elektrik fiyatı tahmini için önerildi [@martinez2008lbf], sonra enerji serileri için genel bir tahmin yöntemine dönüştürüldü [@martinez2011energy]. Elektrik talebi tahmininde yapay sinir ağlarıyla birlikte [@koprinska2013] ve büyük veri ortamında [@perezchacon2020] da kullanıldı.
 
-Algoritmanın R [@R-base] paketi \CRANpkg{PSF}'dir [@bokde2017psf]. CRAN'daki son sürümü 0.5'tir (2022). Bu sürüm farklı girdilerle çalıştırıldı ve beş sorun görüldü (Tablo \@ref(tab:sorunlar)). Pakette tahminleri değerlendiren bir fonksiyon da yok.
+Algoritmanın R [@R-base] paketi \CRANpkg{PSF}'dir [@bokde2017psf]. CRAN'daki son sürümü 0.5'tir (2022). Bu sürüm farklı girdilerle çalıştırıldı ve dört sorun görüldü (Tablo \@ref(tab:sorunlar)). Pakette tahminleri değerlendiren bir fonksiyon da yok.
 
 Bu çalışmada PSF 0.5'in kodundan başlatılan \pkg{psfplus} paketi tanıtılıyor. psfplus bu sorunları düzeltiyor ve tahminleri ölçen `evaluate()` fonksiyonunu ekliyor. Sonraki aşamada tahmin aralığı ve takvim bilgisi (hafta içi, hafta sonu, tatil) eklenecek. Paket Türkiye [@epias], Avustralya [@R-tsibbledata] ile İngiltere ve Galler [@taylor2003] elektrik yükü verileriyle test edilecek.
 
@@ -64,7 +64,6 @@ Tablo \@ref(tab:sorunlar)'deki her satır, iki paketin aynı girdiyle çalışt�
 | Girdi | PSF 0.5 | psfplus |
 |:------|:--------|:--------|
 | `nottem`, 5. değer `NA` | Hata veriyor: "more cluster centers than distinct data points" | Model kuruluyor. Eksik değerli döngü çıkarılıyor (`na_action = "drop"`) ya da eksik değer komşu değerlerden dolduruluyor (`"interpolate"`). Uyarı veriliyor |
-| `nottem`, 30 kez çalıştırma | 11 farklı tahmin. `kmeans()` tek başlangıçla çalışıyor, seçilen $K$ 2 ile 7 arasında değişiyor | Hep aynı tahmin. `kmeans()` 25 başlangıçla çalışıyor ve en iyi çözüm alınıyor (`nstart = 25`) |
 | 30 değer, `cycle = 12` (uzunluk 12'nin katı değil) | Son 6 değer atılıyor. Bunlar tahmin edilecek güne en yakın değerler | İlk 6 değer, yani en eski değerler atılıyor |
 | İki sütunlu tablo (`saat`, `tuketim`), `cycle = 12` | İki sütun alt alta tek seri yapılıyor. 2 yerine 4 döngü oluşuyor, uyarı yok | `value_col` ile seçilen sütun kullanılıyor. Seçilmezse son sayısal sütun alınıyor ve uyarı veriliyor |
 | Frekansı 12 olan `ts` nesnesi, `cycle = 24` | `cycle` 12 alınıyor, kullanıcının verdiği 24 yok sayılıyor | `cycle` 24 alınıyor |
@@ -136,7 +135,7 @@ Bu bölüm tahmin aralığı ve takvim bilgisi eklendikten sonra yazılacak. Kar
 
 # Sonuç ve sonraki adımlar
 
-psfplus'ın bu sürümü PSF 0.5'teki beş sorunu düzeltiyor ve `evaluate()` fonksiyonunu ekliyor. Sonraki adımlar:
+psfplus'ın bu sürümü PSF 0.5'teki dört sorunu düzeltiyor ve `evaluate()` fonksiyonunu ekliyor. Sonraki adımlar:
 
 1. **Tahmin aralığı.** PSF eşleşen günlerin sadece ortalamasını alıyor. Aynı günlerin her saatteki 0,10 ve 0,90 kantilleri yüzde 80'lik tahmin aralığını verecek.
 2. **Takvim bilgisi.** Her gün hafta içi, cumartesi, pazar ya da tatil olarak işaretlenecek. Ortalamaya sadece tahmin edilen günle aynı tipteki günler girecek.
