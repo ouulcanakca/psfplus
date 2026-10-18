@@ -1,8 +1,8 @@
 ---
-title: "psfplus: Elektrik Yükü Tahmini İçin Geliştirilmiş Bir Örüntü Dizisi Tabanlı Tahmin Paketi"
-date: "2026-10-13"
+title: "psfplus: Elektrik Yükü Tahmini için PSF Tabanlı Bir R Paketi"
+date: "2026-10-17"
 abstract: >
-  Örüntü dizisi tabanlı tahmin (PSF) algoritması zaman serisini döngülere böler, döngüleri kümeler ve geçmişte aynı küme dizisinden sonra gelen döngülerin ortalamasını tahmin olarak kullanır. Algoritmanın R uygulaması olan PSF paketinin son sürümü 2022'de yayımlanmıştır. Bu sürümde eksik değerli veride hata, aynı veriyle farklı sonuçlar ve veri biçimiyle ilgili sorunlar görülmektedir. Bu çalışmada PSF 0.5 üzerine kurulan psfplus paketi tanıtılmaktadır. Paket bu sorunları gidermekte ve tahminleri geçmiş günler üzerinde ölçen bir değerlendirme fonksiyonu eklemektedir. Sonraki aşamada tahmin aralığı ve takvim bilgisi eklenecek, paket Türkiye, Avustralya ve İngiltere elektrik yükü verileriyle sınanacaktır.
+  PSF (Pattern Sequence based Forecasting) algoritması seriyi günlere böler, günleri kümeler ve son günlerin küme dizisini geçmişte arayarak ertesi günü tahmin eder. Algoritmanın R paketi PSF'nin son sürümü 0.5'tir (2022). Bu sürüm seride tek bir eksik değer olduğunda hata veriyor, kmeans'i tek başlangıçla çalıştırdığı için aynı veriyle seed'e göre farklı tahminler üretiyor ve bazı veri biçimlerini yanlış okuyor. Bu çalışmada PSF 0.5'in kodundan başlatılan psfplus paketi tanıtılıyor. psfplus bu sorunları düzeltiyor ve tahminleri geçmiş günler üzerinde RMSE ve MAPE ile ölçen evaluate() fonksiyonunu ekliyor. Sonraki aşamada tahmin aralığı ve takvim bilgisi eklenecek, paket Türkiye, Avustralya ve İngiltere elektrik yükü verileriyle test edilecek.
 draft: true
 author:
   - name: Oğulcan Akca
@@ -24,6 +24,7 @@ bibliography: RJreferences.bib
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE)
 pkgload::load_all("..", quiet = TRUE)
+virgul <- function(x) format(round(x, 2), nsmall = 2, decimal.mark = ",")
 ```
 
 ```{=latex}
@@ -34,38 +35,50 @@ pkgload::load_all("..", quiet = TRUE)
 
 # Giriş
 
-Elektrik yükü tahmini, üretim planlaması ve elektrik piyasasındaki işlemler için temel girdidir. Saatlik yük serileri günlük ve haftalık döngüler içerir ve benzer günler benzer yük profilleri gösterir. Örüntü dizisi tabanlı tahmin (Pattern Sequence based Forecasting, PSF) algoritması bu benzerliği doğrudan kullanır. Algoritma ilk olarak elektrik fiyatı serileri için önerilmiş [@martinez2008lbf], daha sonra enerji zaman serileri için genel bir tahmin yöntemi olarak geliştirilmiştir [@martinez2011energy]. Yöntem elektrik talebi tahmininde yapay sinir ağlarıyla birlikte [@koprinska2013] ve büyük veri ortamında [@perezchacon2020] da kullanılmıştır.
+Elektrik yükü tahmini üretim planlaması ve elektrik piyasası için gereklidir. Saatlik yük serilerinde günlük ve haftalık tekrar vardır ve benzer günlerin yük eğrileri de benzerdir. PSF (Pattern Sequence based Forecasting) algoritması bu benzerliği kullanır. Algoritma önce elektrik fiyatı tahmini için önerildi [@martinez2008lbf], sonra enerji serileri için genel bir tahmin yöntemine dönüştürüldü [@martinez2011energy]. Elektrik talebi tahmininde yapay sinir ağlarıyla birlikte [@koprinska2013] ve büyük veri ortamında [@perezchacon2020] da kullanıldı.
 
-Algoritmanın R [@R-base] uygulaması \CRANpkg{PSF} paketidir [@bokde2017psf]. Paketin CRAN'daki son sürümü olan 0.5 incelendiğinde bazı sorunlar görülmüştür. Seride tek bir eksik değer olduğunda kümeleme adımı hata vermektedir. Kümeleme tek bir rastgele başlangıçla yapıldığı için aynı veri farklı çalıştırmalarda farklı tahminler verebilmektedir. Seri uzunluğu döngünün katı olmadığında en yeni değerler atılmakta, birden fazla sütunu olan tablolar uyarı verilmeden tek seriye dönüştürülmekte ve zaman serisi verildiğinde kullanıcının belirttiği döngü yok sayılmaktadır. Pakette tahminleri değerlendiren bir fonksiyon da bulunmamaktadır.
+Algoritmanın R [@R-base] paketi \CRANpkg{PSF}'dir [@bokde2017psf]. CRAN'daki son sürümü 0.5'tir (2022). Bu sürüm farklı girdilerle çalıştırıldı ve beş sorun görüldü (Tablo \@ref(tab:sorunlar)). Pakette tahminleri değerlendiren bir fonksiyon da yok.
 
-Bu çalışmada PSF 0.5'in kodu üzerine kurulan \pkg{psfplus} paketi tanıtılmaktadır. Paket önce bu sorunları gidermekte ve tahminleri geçmiş günler üzerinde ölçen bir değerlendirme fonksiyonu eklemektedir. Sonraki aşamada tahmin aralığı ile hafta içi, hafta sonu ve tatil günlerini ayıran takvim bilgisi eklenecektir. Paket Türkiye [@epias], Avustralya [@R-tsibbledata] ile İngiltere ve Galler [@taylor2003] elektrik yükü verileriyle sınanacaktır.
+Bu çalışmada PSF 0.5'in kodundan başlatılan \pkg{psfplus} paketi tanıtılıyor. psfplus bu sorunları düzeltiyor ve tahminleri ölçen `evaluate()` fonksiyonunu ekliyor. Sonraki aşamada tahmin aralığı ve takvim bilgisi (hafta içi, hafta sonu, tatil) eklenecek. Paket Türkiye [@epias], Avustralya [@R-tsibbledata] ile İngiltere ve Galler [@taylor2003] elektrik yükü verileriyle test edilecek.
 
 # PSF algoritması
 
-PSF, seriyi önce en küçük ve en büyük değerine göre 0 ile 1 arasına ölçekler ve döngü uzunluğuna göre satırlara böler. Saatlik veride döngü 24 olduğu için her satır bir gündür. Günler k-means ile kümelenir ve her güne bir küme etiketi verilir. Küme sayısı $K$, ortalama silhouette değerini en büyük yapan değer olarak seçilir. Tahmin için son $W$ günün etiket dizisi geçmişte aranır ve bu diziyi izleyen günlerin ortalaması ertesi günün tahmini olur. Dizi geçmişte bulunamazsa pencere bir gün kısaltılarak arama tekrarlanır. Pencere boyutu $W$, serinin son günü için en küçük hatayı veren değer olarak seçilir [@bokde2017psf]. PSF 0.5'te veri işlemleri \CRANpkg{data.table} [@R-data.table], silhouette hesabı ise \CRANpkg{cluster} [@R-cluster] paketiyle yapılmaktadır.
+PSF ertesi günü beş adımda tahmin eder [@bokde2017psf]:
+
+1. Seri en küçük ve en büyük değerine göre 0 ile 1 arasına ölçeklenir.
+2. Seri `cycle` uzunluğunda satırlara bölünür. Saatlik veride `cycle = 24` olduğu için her satır bir gündür.
+3. Günler k-means ile $K$ kümeye ayrılır ve her gün bir küme etiketi alır. $K$, ortalama silhouette değerini en büyük yapan değerdir.
+4. Son $W$ günün etiket dizisi geçmişte aranır. Örneğin son üç günün etiketleri A, A, B ise geçmişte A, A, B dizisinin geçtiği yerler bulunur. Dizi hiç bulunamazsa $W$ bir azaltılıp tekrar aranır.
+5. Bulunan her diziden hemen sonra gelen günün değerleri alınır. Bu günlerin ortalaması tahmindir.
+
+$W$, serinin son gününü en küçük hatayla tahmin eden değer olarak seçilir. PSF 0.5 veri işlemleri için \CRANpkg{data.table} [@R-data.table], silhouette hesabı için \CRANpkg{cluster} [@R-cluster] paketini kullanır.
 
 # psfplus paketi
 
-\pkg{psfplus}, PSF 0.5'in kodunu GPL lisansının izin verdiği biçimde temel alır ve PSF'nin yazarları pakette telif hakkı sahibi olarak belirtilmiştir. Kullanıcının çağırdığı fonksiyonlar PSF ile aynı adları taşır. `psf()` modeli kurar, `predict()` tahmin üretir, `plot()` seriyi ve tahmini birlikte çizer. Yeni fonksiyon `evaluate()` ise tahminleri geçmiş veri üzerinde değerlendirir.
+\pkg{psfplus}, PSF 0.5'in kodundan başlatıldı. İki paket de GPL lisanslıdır. PSF'nin yazarları psfplus'ın DESCRIPTION dosyasında telif hakkı sahibi (`cph`) olarak yazılıdır. Fonksiyon adları PSF ile aynıdır: `psf()` modeli kurar, `predict()` tahmin yapar, `plot()` seriyi ve tahmini çizer. Yeni fonksiyon `evaluate()` tahminleri geçmiş günler üzerinde ölçer.
 
 ## PSF 0.5'teki sorunlar ve çözümleri
 
-Tablo \@ref(tab:sorunlar), PSF 0.5'te görülen sorunları ve \pkg{psfplus}'taki karşılıklarını özetlemektedir. Sorunlar iki paketin aynı örneklerle çalıştırılmasıyla gösterilmiştir. Bu karşılaştırmayı üreten betik paketin `karsilastirma/` klasöründedir. Rastgelelik sorunu her veride görülmemektedir. PSF makalesindeki `nottem` verisinde ise aynı ay için tahminler çalıştırmadan çalıştırmaya 9,3 Fahrenheit derecesine kadar değişmektedir.
+Tablo \@ref(tab:sorunlar)'deki her satır, iki paketin aynı girdiyle çalıştırılmasının sonucudur. Bu sonuçları üreten script paketin `karsilastirma/onceki_sonraki.R` dosyasındadır.
 
-| Sorun | PSF 0.5 | psfplus |
+| Girdi | PSF 0.5 | psfplus |
 |:------|:--------|:--------|
-| Eksik değer | Kümeleme adımı hata veriyor | Eksik değerli günler çıkarılıyor ya da komşu değerlerden dolduruluyor ve uyarı veriliyor (`na_action`) |
-| Tekrarlanabilirlik | `nottem` verisinde 30 çalıştırmada 11 farklı tahmin | 25 başlangıçlı k-means (`nstart`) ve sabit tohumla (`seed`) tek tahmin |
-| Uzunluk döngünün katı değil | En yeni değerler atılıyor | En eski değerler atılıyor |
-| Çok sütunlu tablo | Sütunlar alt alta birleştiriliyor | `value_col` ile seçilen sütun kullanılıyor |
-| Zaman serisinde döngü | Kullanıcının verdiği değer yok sayılıyor | Kullanıcının verdiği değer kullanılıyor |
-| Değerlendirme | Fonksiyon yok | `evaluate()` |
+| `nottem`, 5. değer `NA` | Hata veriyor: "more cluster centers than distinct data points" | Model kuruluyor. Eksik değerli döngü çıkarılıyor (`na_action = "drop"`) ya da eksik değer komşu değerlerden dolduruluyor (`"interpolate"`). Uyarı veriliyor |
+| `nottem`, 30 farklı seed | 11 farklı tahmin. Seçilen $K$ 2 ile 7 arasında değişiyor | Hep aynı tahmin (`nstart = 25`) |
+| 30 değer, `cycle = 12` (uzunluk 12'nin katı değil) | Son 6 değer atılıyor. Bunlar tahmin edilecek güne en yakın değerler | İlk 6 değer, yani en eski değerler atılıyor |
+| İki sütunlu tablo (`saat`, `tuketim`), `cycle = 12` | İki sütun alt alta tek seri yapılıyor. 2 yerine 4 döngü oluşuyor, uyarı yok | `value_col` ile seçilen sütun kullanılıyor. Seçilmezse son sayısal sütun alınıyor ve uyarı veriliyor |
+| Frekansı 12 olan `ts` nesnesi, `cycle = 24` | `cycle` 12 alınıyor, kullanıcının verdiği 24 yok sayılıyor | `cycle` 24 alınıyor |
+| Tahminleri geçmiş günlerde ölçmek | Fonksiyon yok | `evaluate()` |
 
-Table: (\#tab:sorunlar) PSF 0.5'teki sorunlar ve psfplus'taki karşılıkları.
+Table: (\#tab:sorunlar) Aynı girdiyle PSF 0.5 ve psfplus.
+
+İkinci satırdaki sorunun sebebi seed'in olmaması değil. Kullanıcı `psf()` öncesinde `set.seed()` çağırırsa PSF 0.5 de her çalıştırmada aynı sonucu verir. Ama bu sonuç seçilen seed'e bağlıdır. k-means başlangıç merkezlerini rastgele seçer ve PSF 0.5 `kmeans()` fonksiyonunu tek başlangıçla (`nstart = 1`) çalıştırır. Farklı başlangıç farklı kümelere, farklı kümeler de farklı $K$ değerine ve farklı tahmine götürür. `nottem` verisinde aynı ayın tahminleri arasındaki fark 9,3 °F'a kadar çıktı.
+
+psfplus `kmeans()` fonksiyonunu 25 başlangıçla çalıştırır (`nstart = 25`) ve küme içi kareler toplamı en küçük olan çözümü alır. Karşılaştırmada psfplus'ın seed'i kapatıldı (`seed = NULL`), yani tek tahmin sadece `nstart = 25` ile elde edildi. Paketteki `seed = 1` varsayılanı `withr::with_seed()` ile çalışır ve kullanıcının R oturumundaki rastgele sayı durumunu değiştirmez. Bu sorun her veride görülmez. Örneğin `AirPassengers` ve `sunspots` verilerinde PSF 0.5 her seed ile aynı tahmini verdi.
 
 ## Kullanım
 
-Aşağıdaki örneklerde Nottingham'ın aylık ortalama sıcaklıklarını içeren `nottem` serisi kullanılmıştır. Seri aylık olduğu için bir döngü 12 değer, yani bir yıldır. `psf()` küme sayısını ve pencere boyutunu kendisi seçer.
+Örnekler, PSF makalesindeki gibi `nottem` serisiyle yapıldı. Seri, Nottingham'ın 1920 ile 1939 arasındaki aylık ortalama sıcaklıklarıdır (°F). Seri aylık olduğu için `cycle = 12`, yani bir döngü bir yıldır. `psf()` $K$ ve $W$ değerlerini kendisi seçer.
 
 ```{r ornek, echo = TRUE}
 p <- psf(nottem)
@@ -73,7 +86,7 @@ c(k = p$k, w = p$w)
 round(predict(p, n.ahead = 12), 1)
 ```
 
-Seride eksik değer olduğunda model yine kurulur ve kaç değerin hangi döngülerde eksik olduğu uyarıyla bildirilir.
+Seride eksik değer varsa model yine kurulur. Kaç değerin hangi döngüde eksik olduğu uyarıyla bildirilir ve o döngü çıkarılır.
 
 ```{r eksik, echo = TRUE, warning = TRUE}
 x <- as.numeric(nottem)
@@ -83,37 +96,54 @@ p2 <- psf(x, cycle = 12)
 
 ## Değerlendirme
 
-`evaluate()` serinin son `test_days` döngüsünü test için ayırır. $K$ ve $W$ kalan veriyle seçilir. Her test döngüsü, o döngüye kadar gözlenen bütün veriyle tahmin edilir. Tahminler, `naive_lag` döngü önceki değerleri tekrar eden basit bir tahminle karşılaştırılır. Günlük veride `naive_lag = 7` geçen haftanın aynı gününü verir. Hata ölçütleri
+`evaluate()` serinin son `test_days` döngüsünü test için ayırır:
+
+1. $K$ ve $W$ test öncesindeki döngülerle seçilir.
+2. Her test döngüsü kendisinden önceki bütün veriyle tahmin edilir. Örneğin 2. test günü tahmin edilirken 1. test gününün gerçek değerleri de kullanılır.
+3. Kıyas için naive tahmin hesaplanır. Naive tahmin, `naive_lag` döngü önceki gerçek değerlerdir. Günlük veride `naive_lag = 7` geçen haftanın aynı günüdür.
+4. İki tahmin için RMSE ve MAPE hesaplanır:
 
 $$\text{RMSE} = \sqrt{\frac{1}{n}\sum_{t=1}^{n}\left(y_t - \hat{y}_t\right)^2}, \qquad \text{MAPE} = \frac{100}{n}\sum_{t=1}^{n}\left|\frac{y_t - \hat{y}_t}{y_t}\right|$$
 
-olarak hesaplanır. Burada $y_t$ gözlenen, $\hat{y}_t$ tahmin edilen değerdir.
+Burada $y_t$ gerçek değer, $\hat{y}_t$ tahmindir. Aşağıdaki örnekte `nottem`'in son 3 yılı test edildi ve naive tahmin olarak bir önceki yıl kullanıldı (`naive_lag = 1`).
 
 ```{r degerlendirme, echo = TRUE}
 ev <- evaluate(nottem, test_days = 3, naive_lag = 1)
 ev
 ```
 
+PSF'nin hatası (RMSE `r virgul(ev$summary$RMSE[1])`, MAPE yüzde `r virgul(ev$summary$MAPE[1])`) önceki yılı tekrar eden naive tahminin hatasından (RMSE `r virgul(ev$summary$RMSE[2])`, MAPE yüzde `r virgul(ev$summary$MAPE[2])`) düşük.
+
 # Uygulamalar
 
 ## Veri setleri
 
-Paket üç elektrik yükü verisiyle sınanacaktır (Tablo \@ref(tab:veriler)). Veriler paketin `data-raw/` klasöründeki betiklerle hazırlanmaktadır. Her betik, her günün eksiksiz olduğunu, tekrar eden saat ve eksik değer bulunmadığını kontrol eder.
+Paket üç elektrik yükü verisiyle test edilecek (Tablo \@ref(tab:veriler)). Veriler paketin `data-raw/` klasöründeki script'lerle hazırlandı. Her script üç şeyi kontrol eder: her günde eksiksiz değer var (saatlik veride 24, yarım saatlik veride 48), tekrar eden saat yok ve eksik değer yok.
 
-| Veri | Bölge | Dönem | Gün sayısı | Günlük değer | Kaynak |
-|:-----|:------|:------|:-----------|:-------------|:-------|
+| Veri | Bölge | Dönem | Gün | Günlük değer | Kaynak |
+|:----------|:---------|:-------------|:----|:-----|:----------------|
 | Gerçek Zamanlı Tüketim | Türkiye | 1 Ocak 2016 ile 12 Ekim 2026 | 3.938 | 24 | @epias |
 | `vic_elec` | Avustralya, Victoria | 1 Ocak 2012 ile 30 Aralık 2014 | 1.095 | 48 | @R-tsibbledata |
 | `taylor` | İngiltere ve Galler | 5 Haziran ile 27 Ağustos 2000 | 84 | 48 | @taylor2003, @hyndman2008forecast |
 
 Table: (\#tab:veriler) Uygulamada kullanılacak veri setleri.
 
-`vic_elec` serisi Melbourne yerel saatindedir ve yaz saati geçişlerinde yerel günler 46 ya da 50 değer içerir. Seri, elektrik piyasasının kullandığı ve yaz saati uygulamayan AEST saatine (UTC+10) çevrildiğinde her gün 48 değer içermektedir. Türkiye 27 Mart 2016'da yaz saatine geçtiği için bu gün 23 saat sürmüştür. EPİAŞ verisinde bu günün 02:00 saati için 0 yazılmış, 04:00 saati ise iki kez verilmiştir. Ülke tüketimi sıfır olamayacağı için 0 eksik değer sayılmış, tekrar eden satır çıkarılmış ve 02:00 ile 03:00 saatleri komşu saatlerden doğrusal olarak doldurulmuştur. Tüketimle birlikte EPİAŞ'ın ertesi gün için yayımladığı Yük Tahmin Planı da indirilmiştir. Planda beş gün eksik ya da sıfır olduğu için bu günler eksik bırakılmıştır. Plan, gerçekleşen tüketimden ortalama yüzde 2,8 sapmaktadır (MAPE). Bu değer, Türkiye verisinde psfplus tahminlerinin karşılaştırılacağı ölçüttür.
+`vic_elec` Melbourne yerel saatiyle kaydedilmiş. Bu yüzden yaz saatine geçilen günde 46, kış saatine dönülen günde 50 değer var. Seri, yaz saati uygulanmayan AEST saatine (UTC+10) çevrildi ve her gün 48 değer oldu. Avustralya elektrik piyasası da bu saati kullanıyor.
+
+Türkiye 27 Mart 2016'da yaz saatine geçti ve bu gün 23 saat sürdü. EPİAŞ verisinde bu günün 02:00 değeri 0, 04:00 değeri ise iki kez yazılmış. 0 eksik değer sayıldı, tekrar eden satır silindi, 02:00 ve 03:00 değerleri doğrusal interpolasyonla dolduruldu.
+
+EPİAŞ'ın ertesi gün için yayımladığı Yük Tahmin Planı da indirildi. Planda beş gün eksik ya da sıfır olduğu için bu günler eksik bırakıldı. Plan gerçek tüketimden ortalama yüzde 2,8 sapıyor (MAPE). psfplus'ın Türkiye verisinde geçmesi gereken değer bu.
 
 ## Sonuçlar
 
-Uygulama sonuçları, tahmin aralığı ve takvim bilgisi eklendikten sonra bu bölüme eklenecektir. Karşılaştırmada PSF 0.5, psfplus, geçen haftanın aynı günü tahmini ve Türkiye verisi için EPİAŞ Yük Tahmin Planı yer alacaktır.
+Bu bölüm tahmin aralığı ve takvim bilgisi eklendikten sonra yazılacak. Karşılaştırmada PSF 0.5, psfplus, naive tahmin (geçen haftanın aynı günü) ve Türkiye verisi için EPİAŞ Yük Tahmin Planı yer alacak.
 
 # Sonuç ve sonraki adımlar
 
-Bu sürümde \pkg{psfplus}, PSF 0.5'teki eksik değer, tekrarlanabilirlik ve veri biçimi sorunlarını gidermekte ve tahminleri değerlendiren `evaluate()` fonksiyonunu eklemektedir. Sonraki adımlarda eşleşen günlerin dağılımından tahmin aralığı hesaplanacak, eşleşmede takvim bilgisi kullanılacak ve pencere boyutu tek gün yerine son dört hafta üzerinden seçilecektir. Ardından paket üç veri setinde PSF 0.5 ile karşılaştırılacaktır.
+psfplus'ın bu sürümü PSF 0.5'teki beş sorunu düzeltiyor ve `evaluate()` fonksiyonunu ekliyor. Sonraki adımlar:
+
+1. **Tahmin aralığı.** PSF eşleşen günlerin sadece ortalamasını alıyor. Aynı günlerin her saatteki 0,10 ve 0,90 kantilleri yüzde 80'lik tahmin aralığını verecek.
+2. **Takvim bilgisi.** Her gün hafta içi, cumartesi, pazar ya da tatil olarak işaretlenecek. Ortalamaya sadece tahmin edilen günle aynı tipteki günler girecek.
+3. **$W$ seçimi.** $W$ son güne göre değil, son 28 günün ortalama hatasına göre seçilecek.
+
+Ardından paket üç veri setinde PSF 0.5, naive tahmin ve EPİAŞ Yük Tahmin Planı ile karşılaştırılacak.

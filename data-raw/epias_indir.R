@@ -1,18 +1,18 @@
 # EPİAŞ Şeffaflık Platformu'ndan ham veriyi indirir ve data-raw/epias_ham.rds dosyasına kaydeder.
 # Paket klasöründe çalıştırılır: source("data-raw/epias_indir.R")
-# Temizleme ayrı betikte: data-raw/epias.R
+# Temizleme ayrı script'te: data-raw/epias.R
 #
 # İki seri indiriliyor:
 #   Gerçek Zamanlı Tüketim (/v1/consumption/data/realtime-consumption), MWh
 #   Yük Tahmin Planı (/v1/consumption/data/load-estimation-plan), EPİAŞ'ın ertesi gün için yaptığı tahmin
 #
-# Servis giriş istiyor. Betik kullanıcı adını ve şifreyi konsoldan sorar, hiçbir yere kaydetmez.
+# Servis giriş istiyor. Script kullanıcı adını ve şifreyi konsoldan sorar, hiçbir yere kaydetmez.
 # Kullanıcı adı istenirse EPIAS_KULLANICI ortam değişkenine yazılabilir.
 # Servis belgesi: https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html
 # Aynı servisleri kullanan Python paketi: https://github.com/Tideseed/eptr2
 #
 # Aylık istekler HTTP 429 (çok fazla istek) hatası verdiği için istekler yıllık ve aralarında bekleme var.
-# İndirilen yıllar data-raw/epias_parcalar/ klasöründe saklanıyor, betik yarıda kalırsa kaldığı yerden devam eder.
+# İndirilen yıllar data-raw/epias_parcalar/ klasöründe saklanıyor, script yarıda kalırsa kaldığı yerden devam eder.
 
 library(httr2)
 
@@ -64,7 +64,7 @@ seri_indir <- function(servis, alan, tgt) {
   do.call(rbind, lapply(yillar, function(y) yil_indir(servis, alan, y, tgt)))
 }
 
-# 1. Giriş. TGT bilgisi 2 saat geçerli. Betik aynı R oturumunda tekrar çalıştırılırsa yeniden giriş yapılmaz.
+# 1. Giriş. TGT bilgisi 2 saat geçerli. Script aynı R oturumunda tekrar çalıştırılırsa yeniden giriş yapılmaz.
 if (!exists("epias_tgt") || difftime(Sys.time(), epias_tgt$zaman, units = "mins") > 100) {
   kullanici <- Sys.getenv("EPIAS_KULLANICI")
   if (kullanici == "") kullanici <- readline("EPİAŞ kullanıcı adı (e-posta): ")

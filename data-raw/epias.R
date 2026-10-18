@@ -2,7 +2,7 @@
 # Paket klasöründe çalıştırılır: source("data-raw/epias.R")
 #
 # Ham veri data-raw/epias_ham.rds dosyasından okunur. Dosya yoksa önce data-raw/epias_indir.R çalışır
-# (EPİAŞ hesabıyla giriş gerekir). Veriyi güncellemek için önce epias_indir.R, sonra bu betik çalıştırılır.
+# (EPİAŞ hesabıyla giriş gerekir). Veriyi güncellemek için önce epias_indir.R, sonra bu script çalıştırılır.
 #
 # Çıktı data-raw/temiz/epias_yuk.rds, her gün 24 satır:
 #   yuk                Gerçek Zamanlı Tüketim
