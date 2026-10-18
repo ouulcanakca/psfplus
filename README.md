@@ -24,7 +24,7 @@ devtools::check()
 | Girdi | PSF 0.5 | psfplus |
 |---|---|---|
 | `nottem`, 5. değer `NA` | Hata veriyor: "more cluster centers than distinct data points" | Model kuruluyor. `na_action = "drop"` eksik değerli döngüyü çıkarır, `"interpolate"` eksik değeri komşu değerlerden doldurur. İkisi de uyarı verir |
-| `nottem`, 30 farklı seed | 11 farklı tahmin, seçilen k 2 ile 7 arasında | Hep aynı tahmin (`nstart = 25`). `seed = 1` varsayılanı da var |
+| `nottem`, 30 kez çalıştırma | 11 farklı tahmin. kmeans tek başlangıçla çalışıyor, seçilen k 2 ile 7 arasında değişiyor | Hep aynı tahmin. kmeans 25 başlangıçla çalışıyor ve en iyi çözüm alınıyor (`nstart = 25`) |
 | 30 değer, `cycle = 12` | Son 6 değer, yani en yeni veri atılıyor | İlk 6 değer, yani en eski veri atılıyor |
 | İki sütunlu tablo (`saat`, `tuketim`) | İki sütun alt alta tek seri yapılıyor, uyarı yok | `value_col` ile seçilen sütun kullanılıyor. Seçilmezse son sayısal sütun alınıyor ve uyarı veriliyor |
 | Frekansı 12 olan `ts`, `cycle = 24` | `cycle` 12 alınıyor, kullanıcının değeri yok sayılıyor | `cycle` 24 alınıyor |

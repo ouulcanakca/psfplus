@@ -8,7 +8,7 @@
 #' @param data Input univariate time series, in any format accepted by \code{\link{psf}}.
 #' @param test_days The number of final cycles to forecast and evaluate.
 #' @param naive_lag Lag, in cycles, of the naive benchmark forecast.
-#' @param k,w,cycle,nstart,seed,na_action,value_col Passed to \code{\link{psf}}.
+#' @param k,w,cycle,nstart,na_action,value_col Passed to \code{\link{psf}}.
 #' @return An object of class 'psf_evaluation' with elements:
 #' \item{summary}{Data frame with the RMSE and MAPE (\%) of PSF and of the naive forecast over all test cycles.}
 #' \item{by_cycle}{Data frame with the RMSE and MAPE (\%) of both forecasts for each test cycle.}
@@ -25,7 +25,7 @@
 #' ev
 #' ev$by_cycle
 evaluate <- function (data, test_days = 28, naive_lag = 7, k = seq(2,10), w = seq(1,10), cycle = NULL,
-                      nstart = 25, seed = 1, na_action = c("drop", "interpolate"), value_col = NULL) {
+                      nstart = 25, na_action = c("drop", "interpolate"), value_col = NULL) {
 
   na_action = match.arg(na_action)
 
@@ -39,17 +39,15 @@ evaluate <- function (data, test_days = 28, naive_lag = 7, k = seq(2,10), w = se
 
   # Step 2. Choose K and W with the training cycles only.
   model = psf(as.vector(t(cycles[1:n_train, , drop = FALSE])), k = k, w = w, cycle = cycle,
-              nstart = nstart, seed = seed)
+              nstart = nstart)
 
   # Step 3. Forecast each test cycle from all the cycles observed before it.
   forecast = matrix(NA_real_, test_days, cycle)
-  run_with_seed(seed, {
-    for (i in seq_len(test_days)) {
-      history = (cycles[1:(n_train + i - 1), , drop = FALSE] - model$dmin) / (model$dmax - model$dmin)
-      pred = psf_predict(as.data.table(history), model$k, model$w, cycle, cycle, nstart)
-      forecast[i, ] = unlist(pred[.N]) * (model$dmax - model$dmin) + model$dmin
-    }
-  })
+  for (i in seq_len(test_days)) {
+    history = (cycles[1:(n_train + i - 1), , drop = FALSE] - model$dmin) / (model$dmax - model$dmin)
+    pred = psf_predict(as.data.table(history), model$k, model$w, cycle, cycle, nstart)
+    forecast[i, ] = unlist(pred[.N]) * (model$dmax - model$dmin) + model$dmin
+  }
 
   # Step 4. Naive benchmark: the cycle observed 'naive_lag' cycles before.
   test_rows = n_train + seq_len(test_days)

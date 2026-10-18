@@ -12,7 +12,6 @@ evaluate(
   w = seq(1, 10),
   cycle = NULL,
   nstart = 25,
-  seed = 1,
   na_action = c("drop", "interpolate"),
   value_col = NULL
 )
@@ -24,7 +23,7 @@ evaluate(
 
 \item{naive_lag}{Lag, in cycles, of the naive benchmark forecast.}
 
-\item{k, w, cycle, nstart, seed, na_action, value_col}{Passed to \code{\link{psf}}.}
+\item{k, w, cycle, nstart, na_action, value_col}{Passed to \code{\link{psf}}.}
 }
 \value{
 An object of class 'psf_evaluation' with elements:

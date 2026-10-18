@@ -1,11 +1,11 @@
-Çalıştırma tarihi: 17.10.2026 17:27 
+Çalıştırma tarihi: 18.10.2026 18:15 
 PSF sürümü: 0.5  | psfplus sürümü: 0.0.0.9000 
 
 A3. Seride tek eksik değer (nottem, 5. ay)
   PSF 0.5 : Hata: more cluster centers than distinct data points.
   psfplus : Çalışıyor, uyarı: 1 missing values in 1 cycles (1). These cycles were dropped. Eğitimde 19 döngü kaldı.
 
-A5. 30 farklı seed ile 30 çalıştırma (nottem, psfplus seed = NULL)
+A5. Aynı veriyle 30 çalıştırma (nottem)
   PSF 0.5 : 11 farklı tahmin, seçilen k: 2 3 4 6 7, aynı ay için en büyük fark 9.3 derece F
   psfplus : 1 farklı tahmin, seçilen k: 3, aynı ay için en büyük fark 0 derece F
 

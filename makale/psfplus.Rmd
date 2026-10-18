@@ -2,7 +2,7 @@
 title: "psfplus: Elektrik Yükü Tahmini için PSF Tabanlı Bir R Paketi"
 date: "2026-10-17"
 abstract: >
-  PSF (Pattern Sequence based Forecasting) algoritması seriyi günlere böler, günleri kümeler ve son günlerin küme dizisini geçmişte arayarak ertesi günü tahmin eder. Algoritmanın R paketi PSF'nin son sürümü 0.5'tir (2022). Bu sürüm seride tek bir eksik değer olduğunda hata veriyor, kmeans'i tek başlangıçla çalıştırdığı için aynı veriyle seed'e göre farklı tahminler üretiyor ve bazı veri biçimlerini yanlış okuyor. Bu çalışmada PSF 0.5'in kodundan başlatılan psfplus paketi tanıtılıyor. psfplus bu sorunları düzeltiyor ve tahminleri geçmiş günler üzerinde RMSE ve MAPE ile ölçen evaluate() fonksiyonunu ekliyor. Sonraki aşamada tahmin aralığı ve takvim bilgisi eklenecek, paket Türkiye, Avustralya ve İngiltere elektrik yükü verileriyle test edilecek.
+  PSF (Pattern Sequence based Forecasting) algoritması seriyi günlere böler, günleri kümeler ve son günlerin küme dizisini geçmişte arayarak ertesi günü tahmin eder. Algoritmanın R paketi PSF'nin son sürümü 0.5'tir (2022). Bu sürüm seride tek bir eksik değer olduğunda hata veriyor, kmeans'i tek başlangıçla çalıştırdığı için aynı veriyle farklı tahminler üretebiliyor ve bazı veri biçimlerini yanlış okuyor. Bu çalışmada PSF 0.5'in kodundan başlatılan psfplus paketi tanıtılıyor. psfplus bu sorunları düzeltiyor ve tahminleri geçmiş günler üzerinde RMSE ve MAPE ile ölçen evaluate() fonksiyonunu ekliyor. Sonraki aşamada tahmin aralığı ve takvim bilgisi eklenecek, paket Türkiye, Avustralya ve İngiltere elektrik yükü verileriyle test edilecek.
 draft: true
 author:
   - name: Oğulcan Akca
@@ -64,17 +64,13 @@ Tablo \@ref(tab:sorunlar)'deki her satır, iki paketin aynı girdiyle çalışt�
 | Girdi | PSF 0.5 | psfplus |
 |:------|:--------|:--------|
 | `nottem`, 5. değer `NA` | Hata veriyor: "more cluster centers than distinct data points" | Model kuruluyor. Eksik değerli döngü çıkarılıyor (`na_action = "drop"`) ya da eksik değer komşu değerlerden dolduruluyor (`"interpolate"`). Uyarı veriliyor |
-| `nottem`, 30 farklı seed | 11 farklı tahmin. Seçilen $K$ 2 ile 7 arasında değişiyor | Hep aynı tahmin (`nstart = 25`) |
+| `nottem`, 30 kez çalıştırma | 11 farklı tahmin. `kmeans()` tek başlangıçla çalışıyor, seçilen $K$ 2 ile 7 arasında değişiyor | Hep aynı tahmin. `kmeans()` 25 başlangıçla çalışıyor ve en iyi çözüm alınıyor (`nstart = 25`) |
 | 30 değer, `cycle = 12` (uzunluk 12'nin katı değil) | Son 6 değer atılıyor. Bunlar tahmin edilecek güne en yakın değerler | İlk 6 değer, yani en eski değerler atılıyor |
 | İki sütunlu tablo (`saat`, `tuketim`), `cycle = 12` | İki sütun alt alta tek seri yapılıyor. 2 yerine 4 döngü oluşuyor, uyarı yok | `value_col` ile seçilen sütun kullanılıyor. Seçilmezse son sayısal sütun alınıyor ve uyarı veriliyor |
 | Frekansı 12 olan `ts` nesnesi, `cycle = 24` | `cycle` 12 alınıyor, kullanıcının verdiği 24 yok sayılıyor | `cycle` 24 alınıyor |
 | Tahminleri geçmiş günlerde ölçmek | Fonksiyon yok | `evaluate()` |
 
 Table: (\#tab:sorunlar) Aynı girdiyle PSF 0.5 ve psfplus.
-
-İkinci satırdaki sorunun sebebi seed'in olmaması değil. Kullanıcı `psf()` öncesinde `set.seed()` çağırırsa PSF 0.5 de her çalıştırmada aynı sonucu verir. Ama bu sonuç seçilen seed'e bağlıdır. k-means başlangıç merkezlerini rastgele seçer ve PSF 0.5 `kmeans()` fonksiyonunu tek başlangıçla (`nstart = 1`) çalıştırır. Farklı başlangıç farklı kümelere, farklı kümeler de farklı $K$ değerine ve farklı tahmine götürür. `nottem` verisinde aynı ayın tahminleri arasındaki fark 9,3 °F'a kadar çıktı.
-
-psfplus `kmeans()` fonksiyonunu 25 başlangıçla çalıştırır (`nstart = 25`) ve küme içi kareler toplamı en küçük olan çözümü alır. Karşılaştırmada psfplus'ın seed'i kapatıldı (`seed = NULL`), yani tek tahmin sadece `nstart = 25` ile elde edildi. Paketteki `seed = 1` varsayılanı `withr::with_seed()` ile çalışır ve kullanıcının R oturumundaki rastgele sayı durumunu değiştirmez. Bu sorun her veride görülmez. Örneğin `AirPassengers` ve `sunspots` verilerinde PSF 0.5 her seed ile aynı tahmini verdi.
 
 ## Kullanım
 

@@ -53,7 +53,3 @@ handle_na <- function (cycles, na_action) {
 
   return(cycles)
 }
-
-run_with_seed <- function (seed, code) {
-  if (is.null(seed)) code else withr::with_seed(seed, code)
-}

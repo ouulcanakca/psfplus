@@ -24,23 +24,13 @@ test_that("a series with too few complete cycles stops with an error", {
   expect_error(suppressWarnings(psf(x, cycle = 12)), "Too few complete cycles")
 })
 
-test_that("the model does not depend on the random seed of the session", {
+test_that("the same data gives the same model in every run", {
   fits <- lapply(1:5, function(i) {
     set.seed(i)
-    p <- psf(nottem, seed = NULL)
+    p <- psf(nottem)
     c(p$k, p$w, predict(p, n.ahead = 12))
   })
   for (f in fits[-1]) expect_equal(f, fits[[1]])
-})
-
-test_that("the random number generator of the session is left untouched", {
-  set.seed(42)
-  a <- runif(1)
-  set.seed(42)
-  p <- psf(nottem)
-  pred <- predict(p, n.ahead = 12)
-  b <- runif(1)
-  expect_equal(a, b)
 })
 
 test_that("the oldest values are cut when the length is not a multiple of the cycle", {

@@ -42,7 +42,7 @@ ekle("A3. Seride tek eksik değer (nottem, 5. ay)",
      if (y$hata) paste0("Hata: ", y$sonuc) else
        paste0("Çalışıyor, uyarı: ", y$uyarilar[1], " Eğitimde ", nrow(y$sonuc$train_data), " döngü kaldı."))
 
-# A5. Aynı veriyle 30 çalıştırma, her seferinde farklı global seed
+# A5. Aynı veriyle 30 çalıştırma
 calistir <- function(fonk, tahmin, ...) {
   t(sapply(1:30, function(i) {
     set.seed(i)
@@ -51,10 +51,10 @@ calistir <- function(fonk, tahmin, ...) {
   }))
 }
 e <- calistir(eski_psf, eski_tahmin)
-y <- calistir(yeni_psf, yeni_tahmin, seed = NULL)   # seed kapalı, sadece nstart = 25 etkisi
+y <- calistir(yeni_psf, yeni_tahmin)
 farkli <- function(r) nrow(unique(round(r[, -(1:2)], 6)))
 aralik <- function(r) round(max(apply(r[, -(1:2)], 2, function(v) diff(range(v)))), 1)
-ekle("A5. 30 farklı seed ile 30 çalıştırma (nottem, psfplus seed = NULL)",
+ekle("A5. Aynı veriyle 30 çalıştırma (nottem)",
      paste0(farkli(e), " farklı tahmin, seçilen k: ", paste(sort(unique(e[, "k"])), collapse = " "),
             ", aynı ay için en büyük fark ", aralik(e), " derece F"),
      paste0(farkli(y), " farklı tahmin, seçilen k: ", paste(sort(unique(y[, "k"])), collapse = " "),
