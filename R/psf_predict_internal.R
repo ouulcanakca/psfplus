@@ -1,47 +1,114 @@
-psf_predict <- function (dataset, k, w, n.ahead, cycle, nstart = 1) {
-  temp = copy(dataset)
-  n.ahead.cycles = n.ahead / cycle  # Assuming that n.ahead.cycles >= 1
+# k-means with the algorithm of PSF 0.5 (Hartigan-Wong) and more iterations than the default 10.
+# On long series, some of the random starts stop at the step limit of the Quick-TRANSfer stage.
+# That warning is not shown, because the best of all the starts is kept anyway.
+run_kmeans <- function (x, k, nstart) {
+  withCallingHandlers(kmeans(x, k, nstart = nstart, iter.max = 50),
+                      warning = function (w)
+                        if (grepl("Quick-TRANSfer", conditionMessage(w))) invokeRestart("muffleWarning"))
+}
 
-  n = 1; cw = w
-  while (n <= n.ahead.cycles) {
+# Cluster labels of the cycles. k-means needs at least k distinct cycles, which a short
+# history may not have.
+cluster_labels <- function (cycles, k, nstart) {
+  k = min(k, nrow(unique(cycles)))
+  run_kmeans(cycles, k, nstart)$cluster
+}
 
-    # Step 1. Dataset clustering (if window size was not reduced).
-    if (cw == w) clusters = as.data.table(kmeans(temp, k, nstart = nstart)$cluster)
+# Cycles that follow an earlier occurrence of the last 'cw' cluster labels (the neighbors).
+following_cycles <- function (labels, cw) {
+  n = length(labels)
+  if (cw < 1 || n - cw < 1)
+    return(integer(0))
+  pattern = labels[(n - cw + 1):n]
+  found = rep(TRUE, n - cw)
+  for (j in seq_len(cw))
+    found = found & labels[j:(n - cw + j - 1)] == pattern[j]
+  which(found) + cw
+}
 
-    # Step 2. Take the cluster pattern of the test.
-    pattern = clusters[(.N - cw + 1):.N]
+# One step of the PSF algorithm: the neighbors of the next cycle.
+# 'cycles' is the normalized history (one row per cycle) and 'labels' its cluster labels.
+# If the pattern of length w is not found, the window is shortened as in PSF 0.5.
+# When day types are given, only the neighbors of the same type as the next cycle are kept,
+# if there is at least one of them. Otherwise all the neighbors are used.
+psf_step <- function (cycles, labels, w, types = NULL, next_type = NULL, fallback = NULL) {
 
-    # Step 3. Find the pattern in training data (neighbors).
-    neighbors = which(sapply(1:(clusters[,.N] - cw), function(x) all(clusters[x:(x + cw - 1)] == pattern)))
+  cw = w
+  following = integer(0)
+  while (cw > 0) {
+    following = following_cycles(labels, cw)
+    if (length(following) > 0) break
+    cw = cw - 1
+  }
 
-    # Step 4. Check for patterns found.
-    if (length(neighbors) == 0) { # If no patterns were found,
-      cw = cw - 1                 # decrease the window size.
+  # No pattern for any window size: the last cycle is used as the prediction.
+  if (cw == 0) {
+    if (is.null(fallback)) fallback = cycles[nrow(cycles), ]
+    return(list(neighbors = matrix(fallback, nrow = 1), window = 0, calendar = FALSE))
+  }
 
-      if (cw == 0) { # If any window size produce neighbors,
-        # use the last training instance as the prediction.
-        temp = rbindlist(list(temp, dataset[.N]))
-
-        # Set the current window to its initial value and take next horizon.
-        cw = w; n = n + 1
-
-        warning("No patterns were found in training for any window size.\nUsing last training as the prediction!")
-      }
-    }
-    else { # If some patterns were found.
-
-      # cat("Number of patterns found:", length(neighbors), "\n") # To show debug info.
-
-      # Step 5. Assess the average of the neighbors classes.
-      pred = as.data.table(colMeans(temp[neighbors + cw]))
-
-      # Step 6. Append prediction to produce the following ones.
-      temp = rbindlist(list(temp, as.data.table(t(pred))))
-
-      # Step 7. Set the current window to its initial value and take next horizon.
-      cw = w; n = n + 1
-
+  calendar = FALSE
+  if (!is.null(types) && !is.null(next_type)) {
+    same = following[types[following] == next_type]
+    if (length(same) > 0) {
+      following = same
+      calendar = TRUE
     }
   }
-  return(temp[(.N - n.ahead.cycles + 1):.N])
+
+  return(list(neighbors = cycles[following, , drop = FALSE], window = cw, calendar = calendar))
+}
+
+# Forecast of n.ahead values. Each forecasted cycle is appended to the series before the next one,
+# and the series is clustered again, as in PSF 0.5.
+psf_predict <- function (dataset, k, w, n.ahead, cycle, nstart = 1, types = NULL, next_types = NULL) {
+
+  temp = as.matrix(dataset)
+  last = temp[nrow(temp), ]
+  n.ahead.cycles = n.ahead / cycle
+  forecast = matrix(NA_real_, n.ahead.cycles, cycle)
+  steps = vector("list", n.ahead.cycles)
+
+  for (h in seq_len(n.ahead.cycles)) {
+
+    # Step 1. Dataset clustering.
+    labels = cluster_labels(temp, k, nstart)
+
+    # Steps 2 to 4. Find the pattern of the last cycles in the history (neighbors).
+    step = psf_step(temp, labels, w, types, next_types[h], fallback = last)
+    if (step$window == 0)
+      warning("No patterns were found in training for any window size.\nUsing last training as the prediction!")
+
+    # Step 5. Average of the neighbors.
+    forecast[h, ] = colMeans(step$neighbors)
+    steps[[h]] = step
+
+    # Step 6. Append the prediction to produce the following ones.
+    temp = rbind(temp, forecast[h, ])
+    if (!is.null(types))
+      types = factor(c(as.character(types), as.character(next_types[h])), levels = levels(types))
+  }
+
+  return(list(forecast = forecast, steps = steps))
+}
+
+# Lower and upper bounds of a prediction interval for one forecasted cycle.
+# With enough neighbors, the quantiles of the neighbors at each position (e.g. each hour).
+# With fewer neighbors, the forecast plus the quantiles of the errors of the last test days.
+step_interval <- function (neighbors, forecast, level, residuals, min_neighbors) {
+  a = (1 - level / 100) / 2
+  if (nrow(neighbors) >= min_neighbors || is.null(residuals)) {
+    lower = apply(neighbors, 2, quantile, probs = a, names = FALSE)
+    upper = apply(neighbors, 2, quantile, probs = 1 - a, names = FALSE)
+  }
+  else {
+    lower = forecast + apply(residuals, 2, quantile, probs = a, names = FALSE)
+    upper = forecast + apply(residuals, 2, quantile, probs = 1 - a, names = FALSE)
+  }
+  return(list(lower = lower, upper = upper))
+}
+
+check_level <- function (level) {
+  if (!is.numeric(level) || any(level <= 0 | level >= 100))
+    stop("'level' must be between 0 and 100, e.g. c(80, 95).")
 }

@@ -4,16 +4,18 @@
 #' 
 optimum_k <- function (dataset, k_values, nstart = 1) {
 
-  # Step 1. Store number of instances and their distance matrix.
-  n = nrow(dataset); d = dist(dataset)
+  # Step 1. Store number of instances, number of distinct instances and their distance matrix.
+  n = nrow(dataset)
+  n_distinct = nrow(unique(dataset))
+  d = dist(dataset)
 
-  # Step 2. Find best number of clusters.
+  # Step 2. Find best number of clusters (k-means needs at least k distinct instances).
   best.s = -Inf
   for (k in k_values) {
-    if (k > 1 & k < n) {
+    if (k > 1 & k < n & k <= n_distinct) {
 
       # 2.1a Using algorithm kMeans for clustering.
-      cl = kmeans(dataset, k, nstart = nstart)
+      cl = run_kmeans(dataset, k, nstart)
       clusters = cl$cluster
 
       # 2.1b Using algorithm PAM for clustering.

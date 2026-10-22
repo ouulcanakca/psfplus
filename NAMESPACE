@@ -3,17 +3,24 @@
 S3method(plot,psf)
 S3method(predict,psf)
 S3method(print,psf_evaluation)
+export(day_type)
 export(evaluate)
 export(psf)
 import(data.table)
 importFrom(cluster,silhouette)
-importFrom(graphics,points)
+importFrom(grDevices,grey)
+importFrom(graphics,
+  points,
+  polygon
+)
 importFrom(stats,
   approx,
   dist,
   frequency,
   is.ts,
   kmeans,
+  median,
+  quantile,
   start,
   time,
   ts,

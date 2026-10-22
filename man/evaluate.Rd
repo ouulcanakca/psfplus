@@ -11,9 +11,14 @@ evaluate(
   k = seq(2, 10),
   w = seq(1, 10),
   cycle = NULL,
-  nstart = 25,
+  nstart = 100,
   na_action = c("drop", "interpolate"),
-  value_col = NULL
+  value_col = NULL,
+  w_test_days = 28,
+  dates = NULL,
+  holidays = NULL,
+  level = c(80, 95),
+  min_neighbors = 5
 )
 }
 \arguments{
@@ -23,14 +28,20 @@ evaluate(
 
 \item{naive_lag}{Lag, in cycles, of the naive benchmark forecast.}
 
-\item{k, w, cycle, nstart, na_action, value_col}{Passed to \code{\link{psf}}.}
+\item{k, w, cycle, nstart, na_action, value_col, w_test_days, dates, holidays}{Passed to \code{\link{psf}}.}
+
+\item{level}{Confidence levels (in \%) of the prediction intervals. NULL for no intervals.}
+
+\item{min_neighbors}{Passed to \code{\link{predict.psf}}.}
 }
 \value{
 An object of class 'psf_evaluation' with elements:
 \item{summary}{Data frame with the RMSE and MAPE (\%) of PSF and of the naive forecast over all test cycles.}
-\item{by_cycle}{Data frame with the RMSE and MAPE (\%) of both forecasts for each test cycle.}
+\item{coverage}{Data frame with the coverage (\%) and the mean width of the prediction intervals for each level.}
+\item{by_cycle}{Data frame with the RMSE and MAPE (\%) of both forecasts for each test cycle, and the number of neighbors averaged by PSF.}
 \item{actual}{Matrix of the observed values, one row per test cycle.}
 \item{forecast}{Matrix of the PSF forecasts, one row per test cycle.}
+\item{lower, upper}{Lists with the bounds of the prediction intervals for each level (one matrix per level, named by the level).}
 \item{naive}{Matrix of the naive forecasts, one row per test cycle.}
 \item{k, w, cycle}{Parameters of the model fitted on the training cycles.}
 \item{train_cycles}{Number of cycles used to choose the model.}
@@ -41,6 +52,7 @@ is chosen with the remaining data. Then each held out cycle is forecasted from a
 data observed before it, as it would be done day by day in practice. The errors are
 compared with a naive forecast that repeats the cycle observed \code{naive_lag} cycles
 before (the same day of the previous week when cycles are days and \code{naive_lag = 7}).
+The coverage of the prediction intervals is the percentage of observed values inside them.
 }
 \examples{
 ## 'nottem' is monthly, so one cycle is a year. Evaluate the last 3 years.
