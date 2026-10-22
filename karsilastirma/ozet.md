@@ -1,6 +1,6 @@
 # PSF 0.5 ve psfplus karşılaştırması
 
-Bu tablo `karsilastirma/onceki_sonraki.R` ile üretildi (18.10.2026).
+Bu tablo `karsilastirma/onceki_sonraki.R` ile üretildi (22.10.2026).
 
 | Senaryo | PSF 0.5 | psfplus |
 |---|---|---|

@@ -1,8 +1,8 @@
 ---
 title: "psfplus: Elektrik Yükü Tahmini için PSF Tabanlı Bir R Paketi"
-date: "2026-10-17"
+date: "2026-10-22"
 abstract: >
-  PSF (Pattern Sequence based Forecasting) algoritması seriyi günlere böler, günleri kümeler ve son günlerin küme dizisini geçmişte arayarak ertesi günü tahmin eder. Algoritmanın R paketi PSF'nin son sürümü 0.5'tir (2022). Bu sürüm seride tek bir eksik değer olduğunda hata veriyor, seri uzunluğu döngünün katı değilse en yeni değerleri atıyor ve bazı veri biçimlerini yanlış okuyor. Bu çalışmada PSF 0.5'in kodundan başlatılan psfplus paketi tanıtılıyor. psfplus bu sorunları düzeltiyor ve tahminleri geçmiş günler üzerinde RMSE ve MAPE ile ölçen evaluate() fonksiyonunu ekliyor. Sonraki aşamada tahmin aralığı ve takvim bilgisi eklenecek, paket Türkiye, Avustralya ve İngiltere elektrik yükü verileriyle test edilecek.
+  PSF (Pattern Sequence based Forecasting) algoritması seriyi günlere böler, günleri kümeler ve son günlerin küme dizisini geçmişte arayarak ertesi günü tahmin eder. Algoritmanın R paketi PSF'nin son sürümü 0.5'tir (2022). Bu sürüm seride tek bir eksik değer olduğunda hata veriyor, seri uzunluğu döngünün katı değilse en yeni değerleri atıyor ve bazı veri biçimlerini yanlış okuyor. Bu çalışmada PSF 0.5'in kodundan başlatılan psfplus paketi tanıtılıyor. psfplus bu sorunları düzeltiyor ve üç özellik ekliyor: pencere boyutu son günlerin ortalama hatasına göre seçiliyor, tahminle birlikte tahmin aralığı veriliyor ve sadece tahmin edilen günle aynı tipteki günler (hafta içi, cumartesi, pazar, tatil) kullanılıyor. Tahminleri geçmiş günler üzerinde RMSE, MAPE ve aralıkların kapsama oranıyla ölçen evaluate() fonksiyonu da ekleniyor. Paket Türkiye, Avustralya ve İngiltere elektrik yükü verileriyle test edilecek.
 draft: true
 author:
   - name: Oğulcan Akca
@@ -39,7 +39,7 @@ Elektrik yükü tahmini üretim planlaması ve elektrik piyasası için gereklid
 
 Algoritmanın R [@R-base] paketi \CRANpkg{PSF}'dir [@bokde2017psf]. CRAN'daki son sürümü 0.5'tir (2022). Bu sürüm farklı girdilerle çalıştırıldı ve dört sorun görüldü (Tablo \@ref(tab:sorunlar)). Pakette tahminleri değerlendiren bir fonksiyon da yok.
 
-Bu çalışmada PSF 0.5'in kodundan başlatılan \pkg{psfplus} paketi tanıtılıyor. psfplus bu sorunları düzeltiyor ve tahminleri ölçen `evaluate()` fonksiyonunu ekliyor. Sonraki aşamada tahmin aralığı ve takvim bilgisi (hafta içi, hafta sonu, tatil) eklenecek. Paket Türkiye [@epias], Avustralya [@R-tsibbledata] ile İngiltere ve Galler [@taylor2003] elektrik yükü verileriyle test edilecek.
+Bu çalışmada PSF 0.5'in kodundan başlatılan \pkg{psfplus} paketi tanıtılıyor. psfplus bu sorunları düzeltiyor ve PSF'ye üç özellik ekliyor. Pencere boyutu tek gün yerine son günlerin ortalama hatasına göre seçiliyor, tahminle birlikte tahmin aralığı veriliyor ve eşleşen günlerden sadece tahmin edilen günle aynı tipte (hafta içi, cumartesi, pazar, tatil) olanlar kullanılıyor. Tahminleri ölçen `evaluate()` fonksiyonu da ekleniyor. Paket Türkiye [@epias], Avustralya [@R-tsibbledata] ile İngiltere ve Galler [@taylor2003] elektrik yükü verileriyle test edilecek.
 
 # PSF algoritması
 
@@ -55,7 +55,18 @@ $W$, serinin son gününü en küçük hatayla tahmin eden değer olarak seçili
 
 # psfplus paketi
 
-\pkg{psfplus}, PSF 0.5'in kodundan başlatıldı. İki paket de GPL lisanslıdır. PSF'nin yazarları psfplus'ın DESCRIPTION dosyasında telif hakkı sahibi (`cph`) olarak yazılıdır. Fonksiyon adları PSF ile aynıdır: `psf()` modeli kurar, `predict()` tahmin yapar, `plot()` seriyi ve tahmini çizer. Yeni fonksiyon `evaluate()` tahminleri geçmiş günler üzerinde ölçer.
+\pkg{psfplus}, PSF 0.5'in kodundan başlatıldı. İki paket de GPL lisanslıdır. PSF'nin yazarları psfplus'ın DESCRIPTION dosyasında telif hakkı sahibi (`cph`) olarak yazılıdır. Fonksiyon adları PSF ile aynıdır: `psf()` modeli kurar, `predict()` tahmin yapar, `plot()` seriyi ve tahmini çizer. Yeni argümanlar ve fonksiyonlar Tablo \@ref(tab:yeni)'de.
+
+| Özellik | Argüman ya da fonksiyon | Varsayılan |
+|:--------|:------------------------|:-----------|
+| Eksik değer | `psf(na_action = )` | `"drop"` |
+| Tablodaki seri sütunu | `psf(value_col = )` | Son sayısal sütun |
+| $W$ seçimi | `psf(w_test_days = )` | 28 |
+| Tahmin aralığı | `predict(level = , min_neighbors = )` | Aralık yok, 5 |
+| Takvim bilgisi | `psf(dates = , holidays = )`, `day_type()`, `tr_holidays` | Takvim yok |
+| Değerlendirme | `evaluate(test_days = , naive_lag = )` | 28, 7 |
+
+Table: (\#tab:yeni) psfplus'taki yeni argümanlar ve fonksiyonlar.
 
 ## PSF 0.5'teki sorunlar ve çözümleri
 
@@ -89,6 +100,48 @@ x[5] <- NA
 p2 <- psf(x, cycle = 12)
 ```
 
+## Pencere boyutunun seçimi
+
+PSF 0.5, $W$'yi sadece serinin son gününe bakarak seçiyor. Tek bir gün şansa bağlı olduğu için bu $W$ genel olarak iyi olmayabilir. psfplus'ta her aday $W$ ile son `w_test_days` gün (varsayılan 28) tek tek, o güne kadarki veriyle tahmin edilir. Ortalama mutlak hatası en küçük olan $W$ seçilir. Bir test günü için kümeleme $W$'ye bağlı olmadığından her test gününde kümeleme bir kez yapılır. Test günü sayısı serinin yarısını geçmez. `w_test_days = 1` PSF 0.5'in seçimini verir. Her $W$'nin hatası modelde saklanır:
+
+```{r wsecimi, echo = TRUE}
+round(p$w_errors, 3)
+```
+
+`nottem`'de son `r nrow(p$residuals)` yıl test edildi ve en küçük hata $W$ = `r p$w` ile elde edildi.
+
+## Tahmin aralığı
+
+PSF 0.5 tek bir sayı veriyor. psfplus'ta `predict()` fonksiyonuna `level` argümanı verilince her tahmin için bir aralık da hesaplanır. Aralık, ortalaması tahmin olan komşu günlerden gelir. Her saat için komşuların 0,10 ve 0,90 kantilleri yüzde 80'lik, 0,025 ve 0,975 kantilleri yüzde 95'lik aralığı verir. Komşu sayısı 5'ten azsa (`min_neighbors`) kantiller güvenilir olmaz. O zaman aralık, $W$ seçiminde hesaplanan son günlerin hatalarının kantilleri tahmine eklenerek bulunur. Birden fazla döngü ileriyi tahmin ederken sonraki döngülerin aralıkları önceki tahminlerin belirsizliğini içermez, bu yüzden gerçekte olması gerekenden dardır.
+
+```{r aralik, echo = TRUE}
+pr <- predict(p, n.ahead = 12, level = c(80, 95))
+round(pr, 1)
+```
+
+```{r aralikciz, fig.cap = "nottem serisinin son beş yılı ve sonraki 12 ayın tahmini (mavi). Koyu gri bant yüzde 80, açık gri bant yüzde 95 tahmin aralığı.", fig.width = 7, fig.height = 3.2, out.width = "100%", dev = if (knitr::is_latex_output()) "cairo_pdf" else "png"}
+plot(p, pr, xlim = c(1935, 1941), xlab = "Yıl", ylab = "Sıcaklık (°F)")
+```
+
+## Takvim bilgisi
+
+Hafta sonları ve tatillerde elektrik tüketimi hafta içinden düşüktür. PSF günleri sadece yük eğrilerine göre kümeler ve takvimi bilmez. Bu yüzden bir pazartesi tahmin edilirken geçmişteki pazar ya da bayram günleri de ortalamaya girebilir. psfplus'ta `day_type()` her günü dört tipten birine ayırır: hafta içi, cumartesi, pazar ve tatil. `psf()` fonksiyonuna her değerin tarihi (`dates`) ve tatil günleri (`holidays`) verilirse, ortalamaya sadece tahmin edilen günle aynı tipteki komşular girer. Aynı tipte komşu yoksa bütün komşular kullanılır. Aynı kural $W$ seçiminde ve `evaluate()` içinde de uygulanır.
+
+Türkiye'nin 2016 ile 2026 arasındaki resmî tatilleri ve dini bayramları pakette `tr_holidays` verisi olarak var. Arifeler öğleden sonra tatil olduğu için `half_day` sütunuyla ayrıca işaretli.
+
+```{r takvim, echo = TRUE}
+gunler <- as.Date(c("2026-10-23", "2026-10-24", "2026-10-25", "2026-10-29"))
+day_type(gunler, holidays = tr_holidays$date)
+```
+
+Saatlik EPİAŞ verisinde model şöyle kurulur:
+
+```{r takvimepias, echo = TRUE, eval = FALSE}
+epias <- readRDS("data-raw/temiz/epias_yuk.rds")
+p_tr <- psf(epias$yuk, cycle = 24, dates = epias$tarih, holidays = tr_holidays$date)
+predict(p_tr, n.ahead = 24, level = c(80, 95))
+```
+
 ## Değerlendirme
 
 `evaluate()` serinin son `test_days` döngüsünü test için ayırır:
@@ -100,14 +153,18 @@ p2 <- psf(x, cycle = 12)
 
 $$\text{RMSE} = \sqrt{\frac{1}{n}\sum_{t=1}^{n}\left(y_t - \hat{y}_t\right)^2}, \qquad \text{MAPE} = \frac{100}{n}\sum_{t=1}^{n}\left|\frac{y_t - \hat{y}_t}{y_t}\right|$$
 
-Burada $y_t$ gerçek değer, $\hat{y}_t$ tahmindir. Aşağıdaki örnekte `nottem`'in son 3 yılı test edildi ve naive tahmin olarak bir önceki yıl kullanıldı (`naive_lag = 1`).
+Burada $y_t$ gerçek değer, $\hat{y}_t$ tahmindir.
+
+5. Tahmin aralıkları için kapsama oranı hesaplanır: gerçek değerlerin yüzde kaçının aralığın içinde kaldığı. Yüzde 80'lik aralıkta bu oranın 80'e yakın olması beklenir. Aralıkların ortalama genişliği de verilir.
+
+Aşağıdaki örnekte `nottem`'in son 3 yılı test edildi ve naive tahmin olarak bir önceki yıl kullanıldı (`naive_lag = 1`).
 
 ```{r degerlendirme, echo = TRUE}
 ev <- evaluate(nottem, test_days = 3, naive_lag = 1)
 ev
 ```
 
-PSF'nin hatası (RMSE `r virgul(ev$summary$RMSE[1])`, MAPE yüzde `r virgul(ev$summary$MAPE[1])`) önceki yılı tekrar eden naive tahminin hatasından (RMSE `r virgul(ev$summary$RMSE[2])`, MAPE yüzde `r virgul(ev$summary$MAPE[2])`) düşük.
+PSF'nin hatası (RMSE `r virgul(ev$summary$RMSE[1])`, MAPE yüzde `r virgul(ev$summary$MAPE[1])`) önceki yılı tekrar eden naive tahminin hatasından (RMSE `r virgul(ev$summary$RMSE[2])`, MAPE yüzde `r virgul(ev$summary$MAPE[2])`) `r if (ev$summary$RMSE[1] < ev$summary$RMSE[2]) "düşük" else "yüksek"`. Kapsama oranı yüzde 80'lik aralıkta yüzde `r virgul(ev$coverage$coverage[1])`, yüzde 95'lik aralıkta yüzde `r virgul(ev$coverage$coverage[2])`. Üç yıllık test dönemi 36 değer içerdiği için bu oranlar ancak kaba bir fikir veriyor.
 
 # Uygulamalar
 
@@ -131,14 +188,15 @@ EPİAŞ'ın ertesi gün için yayımladığı Yük Tahmin Planı da indirildi. P
 
 ## Sonuçlar
 
-Bu bölüm tahmin aralığı ve takvim bilgisi eklendikten sonra yazılacak. Karşılaştırmada PSF 0.5, psfplus, naive tahmin (geçen haftanın aynı günü) ve Türkiye verisi için EPİAŞ Yük Tahmin Planı yer alacak.
+Bu bölüm üç veri setindeki karşılaştırmadan sonra yazılacak. Karşılaştırmada PSF 0.5, takvim bilgisiyle ve takvim bilgisi olmadan psfplus, naive tahmin (geçen haftanın aynı günü) ve Türkiye verisi için EPİAŞ Yük Tahmin Planı yer alacak. Her veride son 28 gün test edilecek.
 
 # Sonuç ve sonraki adımlar
 
-psfplus'ın bu sürümü PSF 0.5'teki dört sorunu düzeltiyor ve `evaluate()` fonksiyonunu ekliyor. Sonraki adımlar:
+psfplus'ın bu sürümü PSF 0.5'teki dört sorunu düzeltiyor ve dört yenilik ekliyor:
 
-1. **Tahmin aralığı.** PSF eşleşen günlerin sadece ortalamasını alıyor. Aynı günlerin her saatteki 0,10 ve 0,90 kantilleri yüzde 80'lik tahmin aralığını verecek.
-2. **Takvim bilgisi.** Her gün hafta içi, cumartesi, pazar ya da tatil olarak işaretlenecek. Ortalamaya sadece tahmin edilen günle aynı tipteki günler girecek.
-3. **$W$ seçimi.** $W$ son güne göre değil, son 28 günün ortalama hatasına göre seçilecek.
+1. **Değerlendirme.** `evaluate()` son günleri o güne kadarki veriyle tahmin edip RMSE, MAPE ve aralıkların kapsama oranını hesaplıyor.
+2. **$W$ seçimi.** $W$ son güne göre değil, son 28 günün ortalama hatasına göre seçiliyor.
+3. **Tahmin aralığı.** Eşleşen günlerin her saatteki kantilleri, az komşu varsa son günlerin hataları aralığı veriyor.
+4. **Takvim bilgisi.** Ortalamaya sadece tahmin edilen günle aynı tipteki günler giriyor.
 
-Ardından paket üç veri setinde PSF 0.5, naive tahmin ve EPİAŞ Yük Tahmin Planı ile karşılaştırılacak.
+Sonraki adım, paketin üç veri setinde PSF 0.5, naive tahmin ve EPİAŞ Yük Tahmin Planı ile karşılaştırılması.

@@ -29,15 +29,35 @@ devtools::check()
 | Frekansı 12 olan `ts`, `cycle = 24` | `cycle` 12 alınıyor, kullanıcının değeri yok sayılıyor | `cycle` 24 alınıyor |
 | Tahminleri geçmiş günlerde ölçmek | Fonksiyon yok | `evaluate()` |
 
-Aynı örneklerin iki paketle çalıştırılmış hali `karsilastirma/ozet.md` dosyasında, betiği `karsilastirma/onceki_sonraki.R`.
+Aynı örneklerin iki paketle çalıştırılmış hali `karsilastirma/ozet.md` dosyasında, script'i `karsilastirma/onceki_sonraki.R`.
+
+## Yeni özellikler
+
+| Özellik | Nasıl çalışıyor? | Argüman ya da fonksiyon |
+|---|---|---|
+| Pencere boyutu (W) seçimi | Her aday W ile son 28 gün tek tek, o güne kadarki veriyle tahmin ediliyor. Ortalama mutlak hatası en küçük olan W seçiliyor. PSF 0.5 sadece son güne bakıyordu (`w_test_days = 1`) | `psf(w_test_days = 28)`, sonuç `p$w_errors` |
+| Tahmin aralığı | Her saat için eşleşen günlerin kantilleri. 5'ten az eşleşen gün varsa tahmine son günlerin hatalarının kantilleri ekleniyor | `predict(level = c(80, 95), min_neighbors = 5)` |
+| Takvim bilgisi | Her gün hafta içi, cumartesi, pazar ya da tatil. Ortalamaya sadece tahmin edilen günle aynı tipteki günler giriyor. Aynı tipte gün yoksa hepsi kullanılıyor | `psf(dates = , holidays = )`, `day_type()`, `tr_holidays` |
+| Değerlendirme | Son günler o güne kadarki veriyle tahmin ediliyor. RMSE, MAPE, naive tahminle kıyas ve aralıkların kapsama oranı | `evaluate()` |
+
+`tr_holidays`, Türkiye'nin 2016 ile 2026 arasındaki resmî tatilleri ve dini bayramları. Arifeler `half_day = TRUE` ile işaretli. Veriyi `data-raw/tr_holidays.R` hazırlıyor.
 
 ```r
 library(psfplus)
 p <- psf(nottem)
-predict(p, n.ahead = 12)
+p$w_errors                                  # her W'nin son 10 yıldaki hatası
+predict(p, n.ahead = 12)                    # nokta tahmin
+predict(p, n.ahead = 12, level = c(80, 95)) # tahmin aralıklarıyla
+plot(p, predict(p, n.ahead = 12, level = c(80, 95)))
 
-# son 3 döngüyü (nottem için 3 yıl) tahmin edip RMSE ve MAPE hesaplar
+# son 3 döngüyü (nottem için 3 yıl) tahmin edip RMSE, MAPE ve kapsama oranını hesaplar
 evaluate(nottem, test_days = 3, naive_lag = 1)
+
+# saatlik EPİAŞ verisi, takvim bilgisiyle
+epias <- readRDS("data-raw/temiz/epias_yuk.rds")
+p_tr <- psf(epias$yuk, cycle = 24, dates = epias$tarih, holidays = tr_holidays$date)
+predict(p_tr, n.ahead = 24, level = c(80, 95))
+evaluate(epias$yuk, cycle = 24, dates = epias$tarih, holidays = tr_holidays$date)
 ```
 
 ## Veriler
@@ -49,6 +69,7 @@ evaluate(nottem, test_days = 3, naive_lag = 1)
 | `data-raw/vic_elec.R` | Avustralya, Victoria, yarım saatlik, 2012 ile 2014 (tsibbledata) | `vic_elec_yuk.rds`, 1.095 gün |
 | `data-raw/taylor.R` | İngiltere ve Galler, yarım saatlik, Haziran ile Ağustos 2000 (forecast) | `taylor_yuk.rds`, 84 gün |
 | `data-raw/epias.R` | Türkiye, saatlik tüketim ve EPİAŞ Yük Tahmin Planı, 1 Ocak 2016 ile 12 Ekim 2026 | `epias_yuk.rds`, 3.938 gün |
+| `data-raw/tr_holidays.R` | Türkiye'nin resmî tatilleri ve dini bayramları, 2016 ile 2026 | Paket verisi `data/tr_holidays.rda`, 184 gün |
 
 EPİAŞ verisi iki adımda hazırlanıyor. `data-raw/epias_indir.R` ham veriyi indirip `data-raw/epias_ham.rds` dosyasına kaydeder. Servis giriş istediği için kullanıcı adını ve şifreyi konsoldan sorar ve hiçbir yere kaydetmez. `data-raw/epias.R` ham veriyi temizler, ham dosya yoksa önce indirme script'ini çalıştırır. Veriyi güncellemek için:
 

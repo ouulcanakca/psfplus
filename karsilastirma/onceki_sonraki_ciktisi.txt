@@ -1,4 +1,4 @@
-Çalıştırma tarihi: 18.10.2026 18:15 
+Çalıştırma tarihi: 22.10.2026 13:18 
 PSF sürümü: 0.5  | psfplus sürümü: 0.0.0.9000 
 
 A3. Seride tek eksik değer (nottem, 5. ay)
