@@ -6,13 +6,16 @@ Amaç PSF'yi eksik değerli veride çalıştırmak, tahmin aralığı ve takvim 
 
 ## Kurulum
 
-Paket klasöründe:
+Paket klasöründe önce paket dosyası oluşturulur, sonra bu dosyadan kurulur:
 
 ```r
-devtools::install()
+devtools::build()   # bir üst klasöre psfplus_0.0.0.9000.tar.gz dosyasını yazar
+install.packages("../psfplus_0.0.0.9000.tar.gz", repos = NULL, type = "source")
 ```
 
-Kontrol için (Rtools gerekmez, paket derlenen kod içermiyor):
+Paket derlenen kod içermediği için Rtools gerekmez. `devtools::build()` Rtools olmadığını söyleyen bir uyarı verir ama dosyayı yine oluşturur. `repos = NULL` ile bağımlılıklar kurulmaz, bu yüzden data.table paketinin önceden kurulu olması gerekir. cluster paketi R ile birlikte gelir.
+
+Kontrol için:
 
 ```r
 options(buildtools.check = function(action) TRUE)
@@ -77,6 +80,26 @@ EPİAŞ verisi iki adımda hazırlanıyor. `data-raw/epias_indir.R` ham veriyi i
 source("data-raw/epias_indir.R")
 source("data-raw/epias.R")
 ```
+
+## Karşılaştırma
+
+`karsilastirma/sonuclar.R` her veride son 28 günü test eder. PSF 0.5, takvimsiz ve takvimli psfplus, naive tahmin (geçen haftanın aynı günü) ve Türkiye için EPİAŞ Yük Tahmin Planı karşılaştırılır. K ve W test öncesindeki günlerle seçilir, her test günü kendisinden önceki bütün günlerle tahmin edilir. PSF 0.5'in sonucu çalıştırmadan çalıştırmaya değişebildiği için on çalıştırmanın ortalaması alınır. Script yaklaşık 15 dakika sürer, PSF paketi kurulu değilse kurar.
+
+```r
+source("karsilastirma/sonuclar.R")
+```
+
+MAPE (%):
+
+| Yöntem | Türkiye | Victoria | İngiltere ve Galler |
+|---|---|---|---|
+| PSF 0.5 | 4,48 | 7,86 | 4,45 |
+| psfplus takvimsiz | 4,18 | 8,10 | 2,68 |
+| psfplus takvimli | 3,80 | 6,31 | 2,68 |
+| Naive | 3,77 | 8,87 | 2,15 |
+| EPİAŞ planı | 1,88 | | |
+
+RMSE ve tahmin aralıklarının kapsama oranı `karsilastirma/sonuclar.md` dosyasında. Makaledeki Sonuçlar bölümü script'in kaydettiği CSV dosyalarından okunur.
 
 ## Makale
 
