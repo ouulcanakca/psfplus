@@ -1,8 +1,8 @@
 ---
 title: "psfplus: Elektrik Yükü Tahmini için PSF Tabanlı Bir R Paketi"
-date: "2026-10-22"
+date: "2026-11-05"
 abstract: >
-  PSF (Pattern Sequence based Forecasting) algoritması seriyi günlere böler, günleri kümeler ve son günlerin küme dizisini geçmişte arayarak ertesi günü tahmin eder. Algoritmanın R paketi PSF'nin son sürümü 0.5'tir (2022). Bu sürüm seride tek bir eksik değer olduğunda hata veriyor, seri uzunluğu döngünün katı değilse en yeni değerleri atıyor ve bazı veri biçimlerini yanlış okuyor. Bu çalışmada PSF 0.5'in kodundan başlatılan psfplus paketi tanıtılıyor. psfplus bu sorunları düzeltiyor ve üç özellik ekliyor: pencere boyutu son günlerin ortalama hatasına göre seçiliyor, tahminle birlikte tahmin aralığı veriliyor ve sadece tahmin edilen günle aynı tipteki günler (hafta içi, cumartesi, pazar, tatil) kullanılıyor. Tahminleri geçmiş günler üzerinde RMSE, MAPE ve aralıkların kapsama oranıyla ölçen evaluate() fonksiyonu da ekleniyor. Paket Türkiye, Avustralya ve İngiltere elektrik yükü verileriyle test edilecek.
+  PSF (Pattern Sequence based Forecasting) algoritması seriyi günlere böler, günleri kümeler ve son günlerin küme dizisini geçmişte arayarak ertesi günü tahmin eder. Algoritmanın R paketi PSF'nin son sürümü 0.5'tir (2022). Bu sürüm seride tek bir eksik değer olduğunda hata veriyor, seri uzunluğu döngünün katı değilse en yeni değerleri atıyor ve bazı veri biçimlerini yanlış okuyor. Bu çalışmada PSF 0.5'in kodundan başlatılan psfplus paketi tanıtılıyor. psfplus bu sorunları düzeltiyor ve üç özellik ekliyor: pencere boyutu son günlerin ortalama hatasına göre seçiliyor, tahminle birlikte tahmin aralığı veriliyor ve sadece tahmin edilen günle aynı tipteki günler (hafta içi, cumartesi, pazar, tatil) kullanılıyor. Tahminleri geçmiş günler üzerinde RMSE, MAPE ve aralıkların kapsama oranıyla ölçen evaluate() fonksiyonu da ekleniyor. Paket Türkiye, Avustralya ve İngiltere elektrik yükü verilerinin son 28 gününde test edildi. Takvim bilgisiyle kurulan psfplus üç veride de PSF 0.5'ten düşük hata verdi. Geçen haftanın aynı gününü tekrar eden naive tahmin İngiltere verisinde psfplus'tan iyi sonuç verdi. Türkiye verisinde naive tahminin MAPE'si psfplus'a yakın, RMSE'si daha düşük. EPİAŞ'ın kendi yük tahmini Türkiye verisinde hepsinden iyi.
 draft: true
 author:
   - name: Oğulcan Akca
@@ -39,7 +39,7 @@ Elektrik yükü tahmini üretim planlaması ve elektrik piyasası için gereklid
 
 Algoritmanın R [@R-base] paketi \CRANpkg{PSF}'dir [@bokde2017psf]. CRAN'daki son sürümü 0.5'tir (2022). Bu sürüm farklı girdilerle çalıştırıldı ve dört sorun görüldü (Tablo \@ref(tab:sorunlar)). Pakette tahminleri değerlendiren bir fonksiyon da yok.
 
-Bu çalışmada PSF 0.5'in kodundan başlatılan \pkg{psfplus} paketi tanıtılıyor. psfplus bu sorunları düzeltiyor ve PSF'ye üç özellik ekliyor. Pencere boyutu tek gün yerine son günlerin ortalama hatasına göre seçiliyor, tahminle birlikte tahmin aralığı veriliyor ve eşleşen günlerden sadece tahmin edilen günle aynı tipte (hafta içi, cumartesi, pazar, tatil) olanlar kullanılıyor. Tahminleri ölçen `evaluate()` fonksiyonu da ekleniyor. Paket Türkiye [@epias], Avustralya [@R-tsibbledata] ile İngiltere ve Galler [@taylor2003] elektrik yükü verileriyle test edilecek.
+Bu çalışmada PSF 0.5'in kodundan başlatılan \pkg{psfplus} paketi tanıtılıyor. psfplus bu sorunları düzeltiyor ve PSF'ye üç özellik ekliyor. Pencere boyutu tek gün yerine son günlerin ortalama hatasına göre seçiliyor, tahminle birlikte tahmin aralığı veriliyor ve eşleşen günlerden sadece tahmin edilen günle aynı tipte (hafta içi, cumartesi, pazar, tatil) olanlar kullanılıyor. Tahminleri ölçen `evaluate()` fonksiyonu da ekleniyor. Paket Türkiye [@epias], Avustralya [@R-tsibbledata] ile İngiltere ve Galler [@taylor2003] elektrik yükü verileriyle test edildi.
 
 # PSF algoritması
 
@@ -170,7 +170,7 @@ PSF'nin hatası (RMSE `r virgul(ev$summary$RMSE[1])`, MAPE yüzde `r virgul(ev$s
 
 ## Veri setleri
 
-Paket üç elektrik yükü verisiyle test edilecek (Tablo \@ref(tab:veriler)). Veriler paketin `data-raw/` klasöründeki script'lerle hazırlandı. Her script üç şeyi kontrol eder: her günde eksiksiz değer var (saatlik veride 24, yarım saatlik veride 48), tekrar eden saat yok ve eksik değer yok.
+Paket üç elektrik yükü verisiyle test edildi (Tablo \@ref(tab:veriler)). Veriler paketin `data-raw/` klasöründeki script'lerle hazırlandı. Her script üç şeyi kontrol eder: her günde eksiksiz değer var (saatlik veride 24, yarım saatlik veride 48), tekrar eden saat yok ve eksik değer yok.
 
 | Veri | Bölge | Dönem | Gün | Günlük değer | Kaynak |
 |:----------|:---------|:-------------|:----|:-----|:----------------|
@@ -178,19 +178,74 @@ Paket üç elektrik yükü verisiyle test edilecek (Tablo \@ref(tab:veriler)). V
 | `vic_elec` | Avustralya, Victoria | 1 Ocak 2012 ile 30 Aralık 2014 | 1.095 | 48 | @R-tsibbledata |
 | `taylor` | İngiltere ve Galler | 5 Haziran ile 27 Ağustos 2000 | 84 | 48 | @taylor2003, @hyndman2008forecast |
 
-Table: (\#tab:veriler) Uygulamada kullanılacak veri setleri.
+Table: (\#tab:veriler) Uygulamada kullanılan veri setleri.
 
 `vic_elec` Melbourne yerel saatiyle kaydedilmiş. Bu yüzden yaz saatine geçilen günde 46, kış saatine dönülen günde 50 değer var. Seri, yaz saati uygulanmayan AEST saatine (UTC+10) çevrildi ve her gün 48 değer oldu. Avustralya elektrik piyasası da bu saati kullanıyor.
 
 Türkiye 27 Mart 2016'da yaz saatine geçti ve bu gün 23 saat sürdü. EPİAŞ verisinde bu günün 02:00 değeri 0, 04:00 değeri ise iki kez yazılmış. 0 eksik değer sayıldı, tekrar eden satır silindi, 02:00 ve 03:00 değerleri doğrusal interpolasyonla dolduruldu.
 
-EPİAŞ'ın ertesi gün için yayımladığı Yük Tahmin Planı da indirildi. Planda beş gün eksik ya da sıfır olduğu için bu günler eksik bırakıldı. Plan gerçek tüketimden ortalama yüzde 2,8 sapıyor (MAPE). psfplus'ın Türkiye verisinde geçmesi gereken değer bu.
+EPİAŞ'ın ertesi gün için yayımladığı Yük Tahmin Planı da indirildi. Planda beş gün eksik ya da sıfır olduğu için bu günler eksik bırakıldı. Plan gerçek tüketimden ortalama yüzde 2,8 sapıyor (MAPE). psfplus Türkiye verisinde bu planla da karşılaştırıldı.
 
 ## Sonuçlar
 
-Bu bölüm üç veri setindeki karşılaştırmadan sonra yazılacak. Karşılaştırmada PSF 0.5, takvim bilgisiyle ve takvim bilgisi olmadan psfplus, naive tahmin (geçen haftanın aynı günü) ve Türkiye verisi için EPİAŞ Yük Tahmin Planı yer alacak. Her veride son 28 gün test edilecek.
+```{r sonucveri, include = FALSE}
+# Bu bölümdeki sayılar karsilastirma/sonuclar.R script'inin kaydettiği dosyalardan okunur
+sonuc <- read.csv("../karsilastirma/sonuclar.csv", fileEncoding = "UTF-8")
+psf05 <- read.csv("../karsilastirma/psf05_calistirmalar.csv", fileEncoding = "UTF-8")
+gunluk <- read.csv("../karsilastirma/gunluk_hatalar.csv", fileEncoding = "UTF-8")
+gunluk$tarih <- as.Date(gunluk$tarih)
+s <- function(veri, yontem, olcu = "MAPE") sonuc[sonuc$veri == veri & sonuc$yontem == yontem, olcu]
+m <- function(veri, yontem) virgul(s(veri, yontem))
+virgul1 <- function(x) format(round(x, 1), nsmall = 1, decimal.mark = ",")
+mw <- function(x) formatC(round(x), format = "d", big.mark = ".", decimal.mark = ",")
+psf05_fark <- max(tapply(psf05$MAPE, psf05$veri, function(x) diff(range(x))))
+tr <- gunluk[gunluk$veri == "Türkiye" & gunluk$yontem %in% c("psfplus takvimli", "Naive"), ]
+tr$hafta <- as.integer(tr$tarih - min(tr$tarih)) %/% 7 + 1
+tr_haftalik <- function(yontem) tapply(tr$MAPE[tr$yontem == yontem], tr$hafta[tr$yontem == yontem], mean)
+tr_ilk <- head(tr[tr$yontem == "psfplus takvimli", ], 6)
+ep <- readRDS("../data-raw/temiz/epias_yuk.rds")
+ep_hafta <- tapply(tail(tapply(ep$yuk, ep$tarih, mean), 56), rep(1:8, each = 7), mean)
+vic05 <- psf05[psf05$veri == "Victoria", ]
+vic05_33 <- sum(vic05$k == 3 & vic05$w == 3)
+vic <- gunluk[gunluk$veri == "Victoria", ]
+vic_tatil <- function(yontem) mean(vic$MAPE[vic$yontem == yontem & vic$gun_tipi == "holiday"])
+az_komsu <- sum(vic$komsu[vic$yontem == "psfplus takvimsiz"] < 5)
+ing <- "İngiltere ve Galler"
+tay <- gunluk[gunluk$veri == ing & gunluk$yontem %in% c("psfplus takvimli", "Naive"), ]
+tay$hafta <- as.integer(tay$tarih - min(tay$tarih)) %/% 7 + 1
+haftalik <- function(yontem, olcu) tapply(tay[[olcu]][tay$yontem == yontem], tay$hafta[tay$yontem == yontem], mean)
+ty <- readRDS("../data-raw/temiz/taylor_yuk.rds")
+tay_egitim <- mean(ty$yuk[ty$tarih < min(tay$tarih)])
+tay_onceki <- mean(ty$yuk[ty$tarih >= min(tay$tarih) - 7 & ty$tarih < min(tay$tarih)])
+tay_hafta1 <- haftalik("psfplus takvimli", "gercek")[1]
+tay_mape <- haftalik("psfplus takvimli", "MAPE")
+tay_kapsama <- haftalik("psfplus takvimli", "kapsama_80")
+```
 
-# Sonuç ve sonraki adımlar
+Her veride son 28 gün test edildi. Bu günler Türkiye verisinde 15 Eylül ile 12 Ekim 2026, Victoria verisinde 3 ile 30 Aralık 2014, İngiltere ve Galler verisinde 31 Temmuz ile 27 Ağustos 2000 arasıdır. Yöntem `evaluate()` ile aynıdır. $K$ ve $W$ test öncesindeki günlerle seçildi, sonra her test günü kendisinden önceki bütün günlerle tahmin edildi. PSF 0.5 de aynı yöntemle ve kendi $K$ ve $W$ seçimiyle çalıştırıldı. Takvimsiz psfplus `dates` verilmeden, takvimli psfplus `dates` ve tatil günleri (`holidays`) verilerek kuruldu. Tatiller Türkiye için `tr_holidays` verisinden, Victoria için verinin kendi tatil sütunundan alındı. Naive tahmin geçen haftanın aynı günüdür. Sonuçlar Tablo \@ref(tab:sonuc)'te. Bunları üreten script paketin `karsilastirma/sonuclar.R` dosyasındadır.
+
+PSF 0.5 k-means'i tek başlangıçla çalıştırdığı için sonucu çalıştırmadan çalıştırmaya değişebilir. Bu yüzden PSF 0.5 on kez çalıştırıldı ve tabloya ortalaması yazıldı. Bu verilerde fark küçüktü: aynı verideki on çalıştırmanın MAPE değerleri arasındaki fark en çok `r virgul(psf05_fark)` puan. psfplus her çalıştırmada aynı sonucu verir.
+
+```{r sonuc}
+f1 <- function(x) ifelse(is.na(x), "", formatC(round(x, 1), format = "f", digits = 1, decimal.mark = ","))
+f2 <- function(x) ifelse(is.na(x), "", formatC(round(x, 2), format = "f", digits = 2, decimal.mark = ","))
+knitr::kable(data.frame(Veri = ifelse(duplicated(sonuc$veri), "", sonuc$veri), Yöntem = sonuc$yontem,
+                        `RMSE (MW)` = mw(sonuc$RMSE), `MAPE (%)` = f2(sonuc$MAPE),
+                        `Kapsama %80` = f1(sonuc$kapsama_80), `Kapsama %95` = f1(sonuc$kapsama_95),
+                        check.names = FALSE),
+             format = "pipe", align = "llrrrr",
+             caption = "(\\#tab:sonuc) Son 28 günün tahmin hataları. RMSE MW cinsinden, MAPE ve kapsama oranı yüzde olarak. Kapsama oranı psfplus'ın yüzde 80 ve yüzde 95'lik tahmin aralıkları için. PSF 0.5 satırları on çalıştırmanın ortalamasıdır.")
+```
+
+Türkiye verisinde takvimli psfplus'ın MAPE'si yüzde `r m("Türkiye", "psfplus takvimli")`. Bu hata PSF 0.5'ten (yüzde `r m("Türkiye", "PSF 0.5")`) ve takvimsiz psfplus'tan (yüzde `r m("Türkiye", "psfplus takvimsiz")`) düşük. Naive tahminin MAPE'si (yüzde `r m("Türkiye", "Naive")`) takvimli psfplus'la neredeyse aynı, RMSE'si ise daha düşük (`r mw(s("Türkiye", "Naive", "RMSE"))` ve `r mw(s("Türkiye", "psfplus takvimli", "RMSE"))` MW). RMSE büyük hataları daha çok cezalandırır ve psfplus'ın büyük hataları test döneminin ilk günlerinde. Yaz sonunda yük her hafta düştü: 18 Ağustos ile 12 Ekim arasında haftalık ortalama `r mw(ep_hafta[1])` MW'tan `r mw(ep_hafta[8])` MW'a indi. 15 ile 20 Eylül arasındaki ilk altı test gününde komşu günlerin yaklaşık dörtte üçü Temmuz ve Ağustos günleriydi. Bu günlerde tahminler ortalama `r mw(mean(tr_ilk$sapma))` MW yüksek kaldı ve MAPE yüzde `r virgul(min(tr_ilk$MAPE))` ile `r virgul(max(tr_ilk$MAPE))` arasında oldu. İkinci ve üçüncü haftada takvimli psfplus'ın MAPE'si yüzde `r virgul(tr_haftalik("psfplus takvimli")[2])` ve `r virgul(tr_haftalik("psfplus takvimli")[3])`, naive tahminin yüzde `r virgul(tr_haftalik("Naive")[2])` ve `r virgul(tr_haftalik("Naive")[3])`. En iyi sonucu yüzde `r m("Türkiye", "EPİAŞ planı")` ile EPİAŞ'ın Yük Tahmin Planı verdi. Planın bu dört haftadaki hatası bütün dönemdeki ortalamasından (yüzde 2,8) da düşük. psfplus sadece geçmiş yük değerlerini kullanıyor ve bu planın gerisinde kaldı.
+
+Victoria verisinde takvim bilgisi en büyük farkı yarattı. Takvimli psfplus'ın MAPE'si yüzde `r m("Victoria", "psfplus takvimli")`, takvimsiz psfplus'ınki yüzde `r m("Victoria", "psfplus takvimsiz")`. Test dönemindeki 25 ve 26 Aralık tatil günleridir. Bu iki günde takvimsiz psfplus'ın MAPE'si yüzde `r virgul(vic_tatil("psfplus takvimsiz"))`, takvimli psfplus'ınki yüzde `r virgul(vic_tatil("psfplus takvimli"))`. Takvimsiz psfplus PSF 0.5'ten de (yüzde `r m("Victoria", "PSF 0.5")`) kötü. Bunun nedeni pencere boyutu. Takvimsiz psfplus test öncesindeki 28 güne bakarak $W$ = `r s("Victoria", "psfplus takvimsiz", "w")` seçti. Dizi uzadıkça geçmişte daha az tekrarlanır. Bu yüzden 28 test gününün `r az_komsu` tanesinde 5'ten az komşu vardı ve tahmin bu birkaç güne dayandı. PSF 0.5 on çalıştırmanın `r vic05_33` tanesinde $K$ = 3 ve $W$ = 3 seçti, takvimli psfplus da $W$ = `r s("Victoria", "psfplus takvimli", "w")` seçti.
+
+İngiltere ve Galler verisinde psfplus'ın MAPE'si yüzde `r m(ing, "psfplus takvimli")`, PSF 0.5'inki yüzde `r m(ing, "PSF 0.5")`. En iyi sonucu yüzde `r m(ing, "Naive")` ile naive tahmin verdi. Bu veride tatil yok. $K$ = `r s(ing, "psfplus takvimli", "k")` ile kümeler hafta içi ve hafta sonu günlerini zaten ayırıyor. Bu yüzden son `r s(ing, "psfplus takvimli", "w")` günün küme dizisi tahmin edilen günün tipini de belirliyor ve takvim bilgisi sonucu değiştirmedi. psfplus'ın MAPE'si test döneminin ilk haftasında yüzde `r virgul(tay_mape[1])`, sonraki üç haftada yüzde `r virgul(min(tay_mape[2:4]))` ile `r virgul(max(tay_mape[2:4]))` arasında. 31 Temmuz ile 6 Ağustos arasındaki bu ilk haftada ortalama yük `r mw(tay_hafta1)` MW, test öncesindeki günlerin ortalamasından (`r mw(tay_egitim)` MW) yüzde `r round(100 * (1 - tay_hafta1 / tay_egitim))` düşük. Komşu günler bu daha yüksek dönemden geldiği için psfplus o haftanın yükünü ortalama `r mw(haftalik("psfplus takvimli", "sapma")[1])` MW yüksek tahmin etti. Test döneminden önceki hafta da düşük olduğu için (ortalama `r mw(tay_onceki)` MW) naive tahminin ilk haftadaki MAPE'si yüzde `r virgul(haftalik("Naive", "MAPE")[1])`. İkinci ve üçüncü haftada psfplus naive tahminden iyi.
+
+Takvimli psfplus'ın yüzde 80'lik aralıklarının kapsama oranı Türkiye verisinde yüzde `r virgul1(s("Türkiye", "psfplus takvimli", "kapsama_80"))`, Victoria verisinde yüzde `r virgul1(s("Victoria", "psfplus takvimli", "kapsama_80"))`, İngiltere ve Galler verisinde yüzde `r virgul1(s(ing, "psfplus takvimli", "kapsama_80"))`. Türkiye verisinde oran 80'in biraz üstünde, Victoria verisinde biraz altında. İngiltere ve Galler verisinde oranı yine ilk hafta düşürüyor. Bu haftada kapsama oranı yüzde `r virgul1(tay_kapsama[1])`, sonraki üç haftada yüzde `r virgul1(min(tay_kapsama[2:4]))` ile `r virgul1(max(tay_kapsama[2:4]))` arasında.
+
+# Sonuç
 
 psfplus'ın bu sürümü PSF 0.5'teki dört sorunu düzeltiyor ve dört yenilik ekliyor:
 
@@ -199,4 +254,4 @@ psfplus'ın bu sürümü PSF 0.5'teki dört sorunu düzeltiyor ve dört yenilik 
 3. **Tahmin aralığı.** Eşleşen günlerin her saatteki kantilleri, az komşu varsa son günlerin hataları aralığı veriyor.
 4. **Takvim bilgisi.** Ortalamaya sadece tahmin edilen günle aynı tipteki günler giriyor.
 
-Sonraki adım, paketin üç veri setinde PSF 0.5, naive tahmin ve EPİAŞ Yük Tahmin Planı ile karşılaştırılması.
+Paket üç elektrik yükü verisinin son 28 gününde test edildi. Takvimli psfplus üç veride de PSF 0.5'ten düşük hata verdi. Takvim bilgisi en çok, test döneminde iki tatil günü olan Victoria verisinde işe yaradı. Geçen haftanın aynı gününü tekrar eden naive tahmin Türkiye verisinde MAPE'de psfplus'a yakın, RMSE'de ondan iyi. İngiltere ve Galler verisinde iki ölçüde de psfplus'tan iyi. Türkiye verisinde en iyi sonucu EPİAŞ'ın Yük Tahmin Planı verdi. psfplus sadece geçmiş yük değerlerini kullanıyor. Türkiye ile İngiltere ve Galler verilerinin ilk test günlerinde olduğu gibi yük düştüğünde, geçmişten gelen komşu günler bu düşüşü yansıtmıyor ve tahmin yüksek kalıyor.

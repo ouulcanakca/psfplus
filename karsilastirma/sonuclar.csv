@@ -1,0 +1,14 @@
+"veri","yontem","RMSE","MAPE","kapsama_80","kapsama_95","k","w","sure_sn"
+"Türkiye","PSF 0.5",2505.234222,4.479332,NA,NA,"2","7",55.862
+"Türkiye","psfplus takvimsiz",2423.461542,4.183385,88.988095,96.428571,"2","10",39.9
+"Türkiye","psfplus takvimli",1960.409487,3.795018,85.119048,97.321429,"2","10",41.97
+"Türkiye","Naive",1779.253171,3.767346,NA,NA,NA,NA,NA
+"Türkiye","EPİAŞ planı",917.296372,1.884443,NA,NA,NA,NA,NA
+"Victoria","PSF 0.5",470.591277,7.863877,NA,NA,"3 5","3 8",23.743
+"Victoria","psfplus takvimsiz",502.030781,8.101512,69.642857,88.244048,"3","6",16.92
+"Victoria","psfplus takvimli",379.542545,6.312769,74.702381,85.416667,"3","3",17.2
+"Victoria","Naive",526.718864,8.871202,NA,NA,NA,NA,NA
+"İngiltere ve Galler","PSF 0.5",1885.004673,4.445434,NA,NA,"2","2",1.157
+"İngiltere ve Galler","psfplus takvimsiz",1056.810231,2.680688,64.880952,70.014881,"2","5",1.03
+"İngiltere ve Galler","psfplus takvimli",1056.810231,2.680688,64.880952,70.014881,"2","5",1.06
+"İngiltere ve Galler","Naive",774.080094,2.150281,NA,NA,NA,NA,NA
