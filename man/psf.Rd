@@ -26,7 +26,7 @@ psf(
 
 \item{cycle}{The number of values that conform a cycle in the time series (e.g. 24 hours per day). If NULL, the frequency of a time series (ts) input is used, and 24 otherwise. A value given by the user is always used.}
 
-\item{nstart}{The number of random starts of k-means (see \code{\link[stats]{kmeans}}). The clustering with the smallest within-cluster sum of squares is kept. Many starts make the clustering, and so the forecasts, stable across runs.}
+\item{nstart}{The number of random starts of k-means (see \code{\link[stats]{kmeans}}). The clustering with the smallest within-cluster sum of squares is kept. Many starts make the clustering, and so the forecasts, stable across runs. The starts run in C, in parallel on \code{getOption("psfplus.threads")} threads (half of the cores by default).}
 
 \item{na_action}{What to do with missing values. "drop" removes the cycles (e.g. days) that contain missing values and "interpolate" fills them linearly from the neighbouring values. In both cases a warning reports how many values were missing and in which cycles.}
 

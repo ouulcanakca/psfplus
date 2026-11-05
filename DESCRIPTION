@@ -24,7 +24,8 @@ Depends:
     R (>= 2.10)
 Imports:
     cluster,
-    data.table
+    data.table,
+    parallel
 Suggests:
     testthat (>= 3.0.0)
 Config/testthat/edition: 3

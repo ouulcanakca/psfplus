@@ -26,3 +26,4 @@ importFrom(stats,
   ts,
   window
 )
+useDynLib(psfplus, .registration = TRUE, .fixes = "C_")

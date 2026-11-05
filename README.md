@@ -13,7 +13,7 @@ devtools::build()   # bir üst klasöre psfplus_0.0.0.9000.tar.gz dosyasını ya
 install.packages("../psfplus_0.0.0.9000.tar.gz", repos = NULL, type = "source")
 ```
 
-Paket derlenen kod içermediği için Rtools gerekmez. `devtools::build()` Rtools olmadığını söyleyen bir uyarı verir ama dosyayı yine oluşturur. `repos = NULL` ile bağımlılıklar kurulmaz, bu yüzden data.table paketinin önceden kurulu olması gerekir. cluster paketi R ile birlikte gelir.
+Bu branch'te (`c-kmeans`) k-means C ile yazıldığı için paket derlenen kod içeriyor. Windows'ta kaynaktan kurmak için Rtools gerekir. `repos = NULL` ile bağımlılıklar kurulmaz, bu yüzden data.table paketinin önceden kurulu olması gerekir. cluster ve parallel paketleri R ile birlikte gelir.
 
 Kontrol için:
 
@@ -62,6 +62,17 @@ p_tr <- psf(epias$yuk, cycle = 24, dates = epias$tarih, holidays = tr_holidays$d
 predict(p_tr, n.ahead = 24, level = c(80, 95))
 evaluate(epias$yuk, cycle = 24, dates = epias$tarih, holidays = tr_holidays$date)
 ```
+
+## C ile k-means
+
+Algoritmanın en yavaş adımı k-means. Türkiye verisinde takvimli `psf()` süresinin yüzde 88'i k-means'te geçiyordu. Bu branch'te k-means'in Hartigan-Wong algoritması ve 100 başlangıçlık döngüsü C ile yazıldı (`src/kmeans.c`). Başlangıçlar aynı anda birden fazla çekirdekte çalışıyor. Başlangıç merkezleri `stats::kmeans()` ile aynı şekilde seçildiği ve en iyi başlangıç aynı kurala göre tutulduğu için kümeler değişmiyor.
+
+| Ayar | Ne yapıyor |
+|---|---|
+| `options(psfplus.threads = 4)` | k-means başlangıçlarının çalıştığı iş parçacığı sayısı. Varsayılanı çekirdek sayısının yarısı |
+| `options(psfplus.use_c = FALSE)` | C yerine `stats::kmeans()` kullanılır |
+
+Süre karşılaştırmasının script'i `karsilastirma/c_hiz.R`, sonuçları `karsilastirma/c_hiz.md` dosyasında.
 
 ## Veriler
 

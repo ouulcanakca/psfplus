@@ -12,3 +12,6 @@ makale/*_files/
 makale/*.tex
 makale/psfplus.R
 data-raw/epias_parcalar/
+src/*.o
+src/*.so
+src/*.dll
