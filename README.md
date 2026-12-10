@@ -63,6 +63,19 @@ predict(p_tr, n.ahead = 24, level = c(80, 95))
 evaluate(epias$yuk, cycle = 24, dates = epias$tarih, holidays = tr_holidays$date)
 ```
 
+## PSF ile birlikte kullanmak
+
+Fonksiyon adları PSF ile aynı, ama psfplus'ın kurduğu modelin sınıfı "psfplus", PSF'nin kurduğununki "psf". R `predict()` ve `plot()` için hangi metodun çalışacağını modelin sınıfına bakarak seçtiği için iki paket aynı oturumda yüklü olsa da her model kendi paketinin metoduyla çalışır. İki paket de `library()` ile yüklenirse `psf()` en son yüklenen paketin fonksiyonunu çağırır, bu yüzden paket adı önüne yazılarak hangisinin kullanılacağı seçilir:
+
+```r
+library(PSF)
+library(psfplus)
+m1 <- PSF::psf(nottem)                 # sınıfı "psf"
+m2 <- psfplus::psf(nottem)             # sınıfı "psfplus"
+predict(m1, n.ahead = 12)              # PSF'nin metodu
+predict(m2, n.ahead = 12, level = 80)  # psfplus'ın metodu, aralıklarla
+```
+
 ## Veriler
 
 `data-raw/` klasöründeki script'ler verileri hazırlar, her günün eksiksiz olduğunu kontrol eder ve sonucu `data-raw/temiz/` klasörüne kaydeder. Script'ler paket klasöründe çalıştırılır.
@@ -111,4 +124,4 @@ source("makale/derle.R")
 
 ## Kaynak
 
-Bokde, N., Asencio-Cortés, G., Martínez-Álvarez, F. ve Kulat, K. (2017). PSF: Introduction to R Package for Pattern Sequence Based Forecasting Algorithm. The R Journal, 9(1). https://doi.org/10.32614/RJ-2017-021
+Bokde, N., Asencio-Cortés, G., Martínez-Álvarez, F. ve Kulat, K. (2017). PSF: Introduction to R Package for Pattern Sequence Based Forecasting Algorithm. The R Journal, 9(1), 324-333. https://doi.org/10.32614/RJ-2017-021

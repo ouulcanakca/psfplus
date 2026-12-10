@@ -9,7 +9,7 @@ pkgload::load_all(".", quiet = TRUE)
 eski_psf <- PSF::psf
 eski_tahmin <- PSF:::predict.psf
 yeni_psf <- psfplus::psf
-yeni_tahmin <- psfplus:::predict.psf
+yeni_tahmin <- psfplus:::predict.psfplus
 
 # Hata ve uyarıları yakalayıp sonucu döndüren yardımcı
 dene <- function(ifade) {

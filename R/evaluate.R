@@ -11,7 +11,7 @@
 #' @param naive_lag Lag, in cycles, of the naive benchmark forecast.
 #' @param k,w,cycle,nstart,na_action,value_col,w_test_days,dates,holidays Passed to \code{\link{psf}}.
 #' @param level Confidence levels (in \%) of the prediction intervals. NULL for no intervals.
-#' @param min_neighbors Passed to \code{\link{predict.psf}}.
+#' @param min_neighbors Passed to \code{\link{predict.psfplus}}.
 #' @return An object of class 'psf_evaluation' with elements:
 #' \item{summary}{Data frame with the RMSE and MAPE (\%) of PSF and of the naive forecast over all test cycles.}
 #' \item{coverage}{Data frame with the coverage (\%) and the mean width of the prediction intervals for each level.}

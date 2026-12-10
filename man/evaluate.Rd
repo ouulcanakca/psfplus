@@ -32,7 +32,7 @@ evaluate(
 
 \item{level}{Confidence levels (in \%) of the prediction intervals. NULL for no intervals.}
 
-\item{min_neighbors}{Passed to \code{\link{predict.psf}}.}
+\item{min_neighbors}{Passed to \code{\link{predict.psfplus}}.}
 }
 \value{
 An object of class 'psf_evaluation' with elements:

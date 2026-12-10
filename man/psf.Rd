@@ -32,14 +32,14 @@ psf(
 
 \item{value_col}{Name or position of the column that holds the series when \code{data} is a data frame. If NULL and the data frame has more than one column, the last numeric column is used with a warning.}
 
-\item{w_test_days}{The number of last cycles used to choose the window size. Each of them is forecasted from the cycles before it with every candidate value of \code{w}, and the value with the smallest mean absolute error is chosen. PSF 0.5 used only the last cycle (\code{w_test_days = 1}). At most half of the cycles are used. The errors of the chosen window are also kept for the prediction intervals (see \code{\link{predict.psf}}).}
+\item{w_test_days}{The number of last cycles used to choose the window size. Each of them is forecasted from the cycles before it with every candidate value of \code{w}, and the value with the smallest mean absolute error is chosen. PSF 0.5 used only the last cycle (\code{w_test_days = 1}). At most half of the cycles are used. The errors of the chosen window are also kept for the prediction intervals (see \code{\link{predict.psfplus}}).}
 
 \item{dates}{Date of each value of the series (same length as the series), e.g. the date column of an hourly table. If given, each cycle (day) gets a type with \code{\link{day_type}} and only the neighbors of the same type as the forecasted day are averaged. If there is no neighbor of that type, all the neighbors are used. NULL for no calendar information.}
 
 \item{holidays}{Dates of the holidays, e.g. \code{tr_holidays$date}. Only used with \code{dates}.}
 }
 \value{
-An object of class 'psf' with elements:
+An object of class 'psfplus' with elements:
 \item{original_series}{Original time series stored to be used internally to build further plots.}
 \item{train_data}{Adapted and normalized internal time series used to train the PSF model.}
 \item{k}{Number of clusters used}
@@ -57,6 +57,12 @@ An object of class 'psf' with elements:
 }
 \description{
 Takes an univariate time series as input. Optionally, specific internal parameters of the PSF algorithm can be also specified.
+}
+\details{
+The model has the class 'psfplus', not 'psf' as in the PSF package. Because of this,
+\code{predict()} and \code{plot()} use the methods of psfplus even when PSF is loaded in the
+same session. When both packages are attached, \code{psf()} refers to the package attached
+last, so call \code{psfplus::psf()} or \code{PSF::psf()} to choose one.
 }
 \examples{
 ## Train a PSF model from the univariate time series 'nottem' (package:datasets).
