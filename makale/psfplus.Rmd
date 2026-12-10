@@ -1,14 +1,14 @@
 ---
-title: "psfplus: Elektrik Yükü Tahmini için PSF Tabanlı Bir R Paketi"
-date: "2026-11-05"
+title: "psfplus: A New R Package Based on PSF"
+date: "2026-12-08"
 abstract: >
-  PSF (Pattern Sequence based Forecasting) algoritması seriyi günlere böler, günleri kümeler ve son günlerin küme dizisini geçmişte arayarak ertesi günü tahmin eder. Algoritmanın R paketi PSF'nin son sürümü 0.5'tir (2022). Bu sürüm seride tek bir eksik değer olduğunda hata veriyor, seri uzunluğu döngünün katı değilse en yeni değerleri atıyor ve bazı veri biçimlerini yanlış okuyor. Bu çalışmada PSF 0.5'in kodundan başlatılan psfplus paketi tanıtılıyor. psfplus bu sorunları düzeltiyor ve üç özellik ekliyor: pencere boyutu son günlerin ortalama hatasına göre seçiliyor, tahminle birlikte tahmin aralığı veriliyor ve sadece tahmin edilen günle aynı tipteki günler (hafta içi, cumartesi, pazar, tatil) kullanılıyor. Tahminleri geçmiş günler üzerinde RMSE, MAPE ve aralıkların kapsama oranıyla ölçen evaluate() fonksiyonu da ekleniyor. Paket Türkiye, Avustralya ve İngiltere elektrik yükü verilerinin son 28 gününde test edildi. Takvim bilgisiyle kurulan psfplus üç veride de PSF 0.5'ten düşük hata verdi. Geçen haftanın aynı gününü tekrar eden naive tahmin İngiltere verisinde psfplus'tan iyi sonuç verdi. Türkiye verisinde naive tahminin MAPE'si psfplus'a yakın, RMSE'si daha düşük. EPİAŞ'ın kendi yük tahmini Türkiye verisinde hepsinden iyi.
+  The PSF (Pattern Sequence based Forecasting) algorithm forecasts the next day from past days that followed the same sequence of day clusters. Its R package PSF 0.5 (2022) has four problems, for example it fails on a single missing value. This work introduces psfplus, which fixes these problems and adds three features and an evaluation function. It chooses the window size by the mean error over the last days, gives prediction intervals and uses only days of the forecasted day's type. The package was tested on the last 28 days of electricity load data from Türkiye, Australia and England and Wales. With calendar information, psfplus outperformed PSF 0.5 on all three datasets. A naive forecast repeating the previous week was close to psfplus on the Turkish data and better on the data from England and Wales. EPİAŞ's own load forecast was the best on the Turkish data.
 draft: true
 author:
   - name: Oğulcan Akca
-    affiliation: Dokuz Eylül Üniversitesi
+    affiliation: Dokuz Eylül University
     address:
-    - Fen Bilimleri Enstitüsü, Veri Bilimi Yüksek Lisans Programı
+    - Graduate School of Natural and Applied Sciences, Data Science Master's Program
     - İzmir, Türkiye
     email: ogulcan.akca@ogr.deu.edu.tr
 type: package
@@ -24,234 +24,262 @@ bibliography: RJreferences.bib
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE)
 pkgload::load_all("..", quiet = TRUE)
-virgul <- function(x) format(round(x, 2), nsmall = 2, decimal.mark = ",")
+dec2 <- function(x) format(round(x, 2), nsmall = 2)
 ```
 
 ```{=latex}
-\renewcommand{\tablename}{Tablo}
-\renewcommand{\figurename}{Şekil}
-\renewcommand{\bibname}{Kaynakça}
+% Moves to the next page when less than #1 of space is left (keeps tables on one page)
+\makeatletter
+\newcommand{\keepspace}[1]{\par\penalty-100\begingroup\setlength{\dimen@}{#1}\dimen@ii\pagegoal\advance\dimen@ii-\pagetotal\ifdim\dimen@>\dimen@ii\ifdim\dimen@ii>\z@\vfil\fi\break\fi\endgroup}
+\makeatother
 ```
 
-# Giriş
+# Introduction
 
-Elektrik yükü tahmini üretim planlaması ve elektrik piyasası için gereklidir. Saatlik yük serilerinde günlük ve haftalık tekrar vardır ve benzer günlerin yük eğrileri de benzerdir. PSF (Pattern Sequence based Forecasting) algoritması bu benzerliği kullanır. Algoritma önce elektrik fiyatı tahmini için önerildi [@martinez2008lbf], sonra enerji serileri için genel bir tahmin yöntemine dönüştürüldü [@martinez2011energy]. Elektrik talebi tahmininde yapay sinir ağlarıyla birlikte [@koprinska2013] ve büyük veri ortamında [@perezchacon2020] da kullanıldı.
+Electricity load forecasting is needed for generation planning and for the electricity market. Since electricity can hardly be stored, generation has to meet consumption at every moment, so the hourly load of the next day is forecast in advance. In Türkiye, EPİAŞ, which operates the electricity market, also publishes its forecast of the hourly load of the next day as the Load Estimation Plan [@epias]. Hourly load series repeat daily and weekly. @taylor2003 proposed an exponential smoothing method that models both repetitions together, and this method is available in R in the \CRANpkg{forecast} package [@hyndman2008forecast].
 
-Algoritmanın R [@R-base] paketi \CRANpkg{PSF}'dir [@bokde2017psf]. CRAN'daki son sürümü 0.5'tir (2022). Bu sürüm farklı girdilerle çalıştırıldı ve dört sorun görüldü (Tablo \@ref(tab:sorunlar)). Pakette tahminleri değerlendiren bir fonksiyon da yok.
+Similar days also have similar load curves. The PSF (Pattern Sequence based Forecasting) algorithm uses this similarity. Since the forecast is the mean of the days that followed similar days in the past, it can also be seen which days it is based on. It was first proposed for electricity price forecasting [@martinez2008lbf] and later turned into a general forecasting method for energy series [@martinez2011energy]. It has also been used for electricity demand forecasting together with neural networks [@koprinska2013] and in a big data setting [@perezchacon2020].
 
-Bu çalışmada PSF 0.5'in kodundan başlatılan \pkg{psfplus} paketi tanıtılıyor. psfplus bu sorunları düzeltiyor ve PSF'ye üç özellik ekliyor. Pencere boyutu tek gün yerine son günlerin ortalama hatasına göre seçiliyor, tahminle birlikte tahmin aralığı veriliyor ve eşleşen günlerden sadece tahmin edilen günle aynı tipte (hafta içi, cumartesi, pazar, tatil) olanlar kullanılıyor. Tahminleri ölçen `evaluate()` fonksiyonu da ekleniyor. Paket Türkiye [@epias], Avustralya [@R-tsibbledata] ile İngiltere ve Galler [@taylor2003] elektrik yükü verileriyle test edildi.
+The R [@R-base] package of the algorithm is \CRANpkg{PSF} [@bokde2017psf]. Its latest version on CRAN is 0.5 (2022). This version was run with different inputs and four problems were found (Table \@ref(tab:problems)). The package gives only point forecasts and does not show how uncertain a forecast is. Since it matches days only by their load curves, it does not use weekends and holidays either. The package also has no function to evaluate forecasts.
 
-# PSF algoritması
+This work introduces the \pkg{psfplus} package, which was started from the code of PSF 0.5. psfplus fixes these problems and adds three features to PSF. The window size is chosen by the mean error over the last days instead of a single day, forecasts come with prediction intervals, and among the matched days only those of the same type as the forecasted day (weekday, Saturday, Sunday, holiday) are used. The `evaluate()` function, which measures forecasts, is also added. The package was tested on electricity load data from Türkiye [@epias], Australia [@R-tsibbledata] and England and Wales [@taylor2003].
 
-PSF ertesi günü beş adımda tahmin eder [@bokde2017psf]:
+The second section describes the PSF algorithm step by step. The third section introduces the psfplus package, how the problems of PSF 0.5 were fixed and the added features. In the fourth section, the package is compared on three electricity load datasets with PSF 0.5, with a naive forecast that repeats the same day of the previous week and with the Load Estimation Plan of EPİAŞ. The last section summarizes the results.
 
-1. Seri en küçük ve en büyük değerine göre 0 ile 1 arasına ölçeklenir.
-2. Seri `cycle` uzunluğunda satırlara bölünür. Saatlik veride `cycle = 24` olduğu için her satır bir gündür.
-3. Günler k-means ile $K$ kümeye ayrılır ve her gün bir küme etiketi alır. $K$, ortalama silhouette değerini en büyük yapan değerdir.
-4. Son $W$ günün etiket dizisi geçmişte aranır. Örneğin son üç günün etiketleri A, A, B ise geçmişte A, A, B dizisinin geçtiği yerler bulunur. Dizi hiç bulunamazsa $W$ bir azaltılıp tekrar aranır.
-5. Bulunan her diziden hemen sonra gelen günün değerleri alınır. Bu günlerin ortalaması tahmindir.
+# The PSF algorithm
 
-$W$, serinin son gününü en küçük hatayla tahmin eden değer olarak seçilir. PSF 0.5 veri işlemleri için \CRANpkg{data.table} [@R-data.table], silhouette hesabı için \CRANpkg{cluster} [@R-cluster] paketini kullanır.
+PSF forecasts the next day in five steps [@bokde2017psf]:
 
-# psfplus paketi
+1. The series is scaled to the range from 0 to 1 by $x' = (x - x_{\min}) / (x_{\max} - x_{\min})$, where $x_{\min}$ and $x_{\max}$ are its minimum and maximum.
+2. The series is split into rows of length `cycle`. For hourly data `cycle = 24`, so each row is a day.
+3. The days are grouped into $K$ clusters with k-means and each day gets a cluster label, that is a letter. $K$ is the value between 2 and 10 that maximizes the mean silhouette. The silhouette measures how much closer a day is to the days of its own cluster than to the days of the other clusters, and values closer to 1 mean better separated clusters.
+4. The letter sequence of the last $W$ days is searched in the past. $W$ is the window size, that is the number of days looked back. If the sequence is not found at all, $W$ is reduced by one and the search is repeated. If $W$ reaches zero, the last day is used as the forecast and a warning is given.
+5. The day right after each found sequence is called a neighbor. The mean of the neighbors at each hour is converted back to the original scale by $\hat{x} = \hat{x}'(x_{\max} - x_{\min}) + x_{\min}$. This value is the forecast.
 
-\pkg{psfplus}, PSF 0.5'in kodundan başlatıldı. İki paket de GPL lisanslıdır. PSF'nin yazarları psfplus'ın DESCRIPTION dosyasında telif hakkı sahibi (`cph`) olarak yazılıdır. Fonksiyon adları PSF ile aynıdır: `psf()` modeli kurar, `predict()` tahmin yapar, `plot()` seriyi ve tahmini çizer. Yeni argümanlar ve fonksiyonlar Tablo \@ref(tab:yeni)'de.
+For example, let the letters of 14 days be A A B B A A A B B A A C A A and let $W = 2$. The sequence of the last two days, A A, occurred on days 1 and 2, 5 and 6, 6 and 7, and 10 and 11. The days after these sequences, days 3, 7, 8 and 12, are the neighbors, and their letters are B, A, B and C. The forecast of the next day is the mean of these four days at each hour.
 
-| Özellik | Argüman ya da fonksiyon | Varsayılan |
+In PSF 0.5, $W$ is chosen by trying the values from 1 to 10. With each value, the last day of the series is forecast from the days before it, and the $W$ with the smallest mean absolute error on this day is taken. To forecast more than one day ahead, the forecast of each day is appended to the series, the clustering is repeated and the next day is forecast with the same steps. PSF 0.5 runs k-means with a single start, that is, the initial centers are chosen randomly only once. It uses the \CRANpkg{data.table} package [@R-data.table] for data operations and the \CRANpkg{cluster} package [@R-cluster] for the silhouette.
+
+# The psfplus package
+
+\pkg{psfplus} was started from the code of PSF 0.5. Both packages are licensed under the GPL. The authors of PSF are listed as copyright holders (`cph`) in the DESCRIPTION file of psfplus. The function names are the same as in PSF: `psf()` fits the model, `predict()` makes forecasts and `plot()` draws the series and the forecast. The class of the model, however, is `psfplus` instead of `psf` as in PSF. Since R chooses the `predict()` and `plot()` function to run by the class of the model, each model uses the functions of its own package even when both packages are loaded in the same session. When both packages are attached, `psf()` is the function of the package attached last, and the package is chosen by writing `psfplus::psf()` or `PSF::psf()`. The new arguments and functions are listed in Table \@ref(tab:new).
+
+| Feature | Argument or function | Default |
 |:--------|:------------------------|:-----------|
-| Eksik değer | `psf(na_action = )` | `"drop"` |
-| Tablodaki seri sütunu | `psf(value_col = )` | Son sayısal sütun |
-| $W$ seçimi | `psf(w_test_days = )` | 28 |
-| Tahmin aralığı | `predict(level = , min_neighbors = )` | Aralık yok, 5 |
-| Takvim bilgisi | `psf(dates = , holidays = )`, `day_type()`, `tr_holidays` | Takvim yok |
-| Değerlendirme | `evaluate(test_days = , naive_lag = )` | 28, 7 |
+| Missing values | `psf(na_action = )` | `"drop"` |
+| Series column of a table | `psf(value_col = )` | Last numeric column |
+| Choice of $W$ | `psf(w_test_days = )` | 28 |
+| Prediction intervals | `predict(level = , min_neighbors = )` | No intervals, 5 |
+| Calendar information | `psf(dates = , holidays = )`, `day_type()`, `tr_holidays` | No calendar |
+| Evaluation | `evaluate(test_days = , naive_lag = )` | 28, 7 |
 
-Table: (\#tab:yeni) psfplus'taki yeni argümanlar ve fonksiyonlar.
+Table: (\#tab:new) New arguments and functions in psfplus.
 
-## PSF 0.5'teki sorunlar ve çözümleri
+```{=latex}
+\keepspace{26\baselineskip}
+```
 
-Tablo \@ref(tab:sorunlar)'deki her satır, iki paketin aynı girdiyle çalıştırılmasının sonucudur. Bu sonuçları üreten script paketin `karsilastirma/onceki_sonraki.R` dosyasındadır.
+## Problems in PSF 0.5 and their fixes
 
-| Girdi | PSF 0.5 | psfplus |
+Each row of Table \@ref(tab:problems) is the result of running both packages with the same input. The script that produces these results is in the file `karsilastirma/onceki_sonraki.R` of the package.
+
+| Input | PSF 0.5 | psfplus |
 |:------|:--------|:--------|
-| `nottem`, 5. değer `NA` | Hata veriyor: "more cluster centers than distinct data points" | Model kuruluyor. Eksik değerli döngü çıkarılıyor (`na_action = "drop"`) ya da eksik değer komşu değerlerden dolduruluyor (`"interpolate"`). Uyarı veriliyor |
-| 30 değer, `cycle = 12` (uzunluk 12'nin katı değil) | Son 6 değer atılıyor. Bunlar tahmin edilecek güne en yakın değerler | İlk 6 değer, yani en eski değerler atılıyor |
-| İki sütunlu tablo (`saat`, `tuketim`), `cycle = 12` | İki sütun alt alta tek seri yapılıyor. 2 yerine 4 döngü oluşuyor, uyarı yok | `value_col` ile seçilen sütun kullanılıyor. Seçilmezse son sayısal sütun alınıyor ve uyarı veriliyor |
-| Frekansı 12 olan `ts` nesnesi, `cycle = 24` | `cycle` 12 alınıyor, kullanıcının verdiği 24 yok sayılıyor | `cycle` 24 alınıyor |
-| Tahminleri geçmiş günlerde ölçmek | Fonksiyon yok | `evaluate()` |
+| `nottem`, 5th value `NA` | Fails: "more cluster centers than distinct data points" | The model is fitted. The cycle with the missing value is dropped (`na_action = "drop"`) or the missing value is filled from the neighboring values (`"interpolate"`). A warning is given |
+| 30 values, `cycle = 12` (length not a multiple of 12) | The last 6 values are dropped. These are the values closest to the forecasted day | The first 6 values, that is the oldest values, are dropped |
+| Table with two columns, `saat` (hour) and `tuketim` (consumption), `cycle = 12` | The two columns are stacked into one series. 4 cycles are formed instead of 2, without a warning | The column chosen with `value_col` is used. Otherwise the last numeric column is used and a warning is given |
+| `ts` object with frequency 12, `cycle = 24` | `cycle` is taken as 12, the value 24 given by the user is ignored | `cycle` is taken as 24 |
+| Measuring forecasts on past days | No function | `evaluate()` |
 
-Table: (\#tab:sorunlar) Aynı girdiyle PSF 0.5 ve psfplus.
+Table: (\#tab:problems) PSF 0.5 and psfplus with the same input.
 
-## Kullanım
+## Usage
 
-Örnekler, PSF makalesindeki gibi `nottem` serisiyle yapıldı. Seri, Nottingham'ın 1920 ile 1939 arasındaki aylık ortalama sıcaklıklarıdır (°F). Seri aylık olduğu için `cycle = 12`, yani bir döngü bir yıldır. `psf()` $K$ ve $W$ değerlerini kendisi seçer.
+As in the PSF article, the examples use the `nottem` series. The series contains the monthly mean temperatures (°F) in Nottingham from 1920 to 1939. Since the series is monthly, `cycle = 12`, that is one cycle is one year. `psf()` chooses $K$ and $W$ by itself.
 
-```{r ornek, echo = TRUE}
+```{r example, echo = TRUE}
 p <- psf(nottem)
 c(k = p$k, w = p$w)
 round(predict(p, n.ahead = 12), 1)
 ```
 
-Seride eksik değer varsa model yine kurulur. Kaç değerin hangi döngüde eksik olduğu uyarıyla bildirilir ve o döngü çıkarılır.
+If the series has missing values, the model is still fitted. A warning reports how many values are missing in which cycles, and those cycles are dropped.
 
-```{r eksik, echo = TRUE, warning = TRUE}
+```{r missing, echo = TRUE, warning = TRUE}
 x <- as.numeric(nottem)
 x[5] <- NA
 p2 <- psf(x, cycle = 12)
 ```
 
-## Pencere boyutunun seçimi
+## Choice of the window size
 
-PSF 0.5, $W$'yi sadece serinin son gününe bakarak seçiyor. Tek bir gün şansa bağlı olduğu için bu $W$ genel olarak iyi olmayabilir. psfplus'ta her aday $W$ ile son `w_test_days` gün (varsayılan 28) tek tek, o güne kadarki veriyle tahmin edilir. Ortalama mutlak hatası en küçük olan $W$ seçilir. Bir test günü için kümeleme $W$'ye bağlı olmadığından her test gününde kümeleme bir kez yapılır. Test günü sayısı serinin yarısını geçmez. `w_test_days = 1` PSF 0.5'in seçimini verir. Her $W$'nin hatası modelde saklanır:
+PSF 0.5 chooses $W$ by looking only at the last day of the series. A single day depends on chance, so this $W$ may not be good in general. In psfplus, the last `w_test_days` days (28 by default) are forecasted one by one with every candidate $W$, each from the data up to that day. The $W$ with the smallest mean absolute error is chosen. The clustering for a test day does not depend on $W$, so it is done once for each test day. The number of test days is at most half of the series. `w_test_days = 1` gives the choice of PSF 0.5. The error of each $W$ is stored in the model:
 
-```{r wsecimi, echo = TRUE}
+```{r wchoice, echo = TRUE}
 round(p$w_errors, 3)
 ```
 
-`nottem`'de son `r nrow(p$residuals)` yıl test edildi ve en küçük hata $W$ = `r p$w` ile elde edildi.
+For `nottem` the last `r nrow(p$residuals)` years were tested and the smallest error was obtained with $W$ = `r p$w`.
 
-## Tahmin aralığı
+## Prediction intervals
 
-PSF 0.5 tek bir sayı veriyor. psfplus'ta `predict()` fonksiyonuna `level` argümanı verilince her tahmin için bir aralık da hesaplanır. Aralık, ortalaması tahmin olan komşu günlerden gelir. Her saat için komşuların 0,10 ve 0,90 kantilleri yüzde 80'lik, 0,025 ve 0,975 kantilleri yüzde 95'lik aralığı verir. Komşu sayısı 5'ten azsa (`min_neighbors`) kantiller güvenilir olmaz. O zaman aralık, $W$ seçiminde hesaplanan son günlerin hatalarının kantilleri tahmine eklenerek bulunur. Birden fazla döngü ileriyi tahmin ederken sonraki döngülerin aralıkları önceki tahminlerin belirsizliğini içermez, bu yüzden gerçekte olması gerekenden dardır.
+PSF 0.5 gives a single number. In psfplus, when the `level` argument is given to `predict()`, an interval is also computed for each forecast. The interval comes from the neighbors, that is the days whose mean is the forecast. For each hour, the 0.10 and 0.90 quantiles of the neighbors give the 80% interval, and the 0.025 and 0.975 quantiles give the 95% interval. With fewer than 5 neighbors (`min_neighbors`) the quantiles are not reliable. In that case the interval is obtained by adding to the forecast the quantiles of the errors of the last days, which were computed during the choice of $W$. When more than one cycle ahead is forecasted, the intervals of the later cycles do not include the uncertainty of the earlier forecasts, so they are narrower than they should be.
 
-```{r aralik, echo = TRUE}
+```{r interval, echo = TRUE}
 pr <- predict(p, n.ahead = 12, level = c(80, 95))
 round(pr, 1)
 ```
 
-```{r aralikciz, fig.cap = "nottem serisinin son beş yılı ve sonraki 12 ayın tahmini (mavi). Koyu gri bant yüzde 80, açık gri bant yüzde 95 tahmin aralığı.", fig.width = 7, fig.height = 3.2, out.width = "100%", dev = if (knitr::is_latex_output()) "cairo_pdf" else "png"}
-plot(p, pr, xlim = c(1935, 1941), xlab = "Yıl", ylab = "Sıcaklık (°F)")
+```{r intervalplot, fig.cap = "The last five years of the nottem series and the forecast of the next 12 months (blue). The dark gray band is the 80\\% and the light gray band the 95\\% prediction interval.", fig.width = 7, fig.height = 3.2, out.width = "100%", dev = if (knitr::is_latex_output()) "cairo_pdf" else "png"}
+plot(p, pr, xlim = c(1935, 1941), xlab = "Year", ylab = "Temperature (°F)")
 ```
 
-## Takvim bilgisi
+## Calendar information
 
-Hafta sonları ve tatillerde elektrik tüketimi hafta içinden düşüktür. PSF günleri sadece yük eğrilerine göre kümeler ve takvimi bilmez. Bu yüzden bir pazartesi tahmin edilirken geçmişteki pazar ya da bayram günleri de ortalamaya girebilir. psfplus'ta `day_type()` her günü dört tipten birine ayırır: hafta içi, cumartesi, pazar ve tatil. `psf()` fonksiyonuna her değerin tarihi (`dates`) ve tatil günleri (`holidays`) verilirse, ortalamaya sadece tahmin edilen günle aynı tipteki komşular girer. Aynı tipte komşu yoksa bütün komşular kullanılır. Aynı kural $W$ seçiminde ve `evaluate()` içinde de uygulanır.
+Electricity consumption is lower on weekends and holidays than on weekdays. PSF clusters the days only by their load curves and does not know the calendar. So when a Monday is forecasted, past Sundays or holidays can also enter the mean. In psfplus, `day_type()` assigns each day one of four types: weekday, Saturday, Sunday and holiday. If the date of each value (`dates`) and the holidays (`holidays`) are given to `psf()`, only the neighbors of the same type as the forecasted day enter the mean. If there is no neighbor of that type, all neighbors are used. The same rule is applied in the choice of $W$ and inside `evaluate()`.
 
-Türkiye'nin 2016 ile 2026 arasındaki resmî tatilleri ve dini bayramları pakette `tr_holidays` verisi olarak var. Arifeler öğleden sonra tatil olduğu için `half_day` sütunuyla ayrıca işaretli.
+The official holidays and religious festivals of Türkiye from 2016 to 2026 are included in the package as the `tr_holidays` data. The eves of the religious festivals are holidays in the afternoon, so they are also marked with the `half_day` column.
 
-```{r takvim, echo = TRUE}
-gunler <- as.Date(c("2026-10-23", "2026-10-24", "2026-10-25", "2026-10-29"))
-day_type(gunler, holidays = tr_holidays$date)
+```{r calendar, echo = TRUE}
+days <- as.Date(c("2026-10-23", "2026-10-24", "2026-10-25", "2026-10-29"))
+day_type(days, holidays = tr_holidays$date)
 ```
 
-Saatlik EPİAŞ verisinde model şöyle kurulur:
+For the hourly data of EPİAŞ, the operator of the Turkish electricity market, the model is fitted as follows. The columns `yuk` and `tarih` hold the load and the date.
 
-```{r takvimepias, echo = TRUE, eval = FALSE}
+```{r calendarepias, echo = TRUE, eval = FALSE}
 epias <- readRDS("data-raw/temiz/epias_yuk.rds")
 p_tr <- psf(epias$yuk, cycle = 24, dates = epias$tarih, holidays = tr_holidays$date)
 predict(p_tr, n.ahead = 24, level = c(80, 95))
 ```
 
-## Değerlendirme
+## Evaluation
 
-`evaluate()` serinin son `test_days` döngüsünü test için ayırır:
+`evaluate()` holds out the last `test_days` cycles of the series for testing:
 
-1. $K$ ve $W$ test öncesindeki döngülerle seçilir.
-2. Her test döngüsü kendisinden önceki bütün veriyle tahmin edilir. Örneğin 2. test günü tahmin edilirken 1. test gününün gerçek değerleri de kullanılır.
-3. Kıyas için naive tahmin hesaplanır. Naive tahmin, `naive_lag` döngü önceki gerçek değerlerdir. Günlük veride `naive_lag = 7` geçen haftanın aynı günüdür.
-4. İki tahmin için RMSE ve MAPE hesaplanır:
+1. $K$ and $W$ are chosen with the cycles before the test period.
+2. Each test cycle is forecasted from all the data before it. For example, when the 2nd test day is forecasted, the observed values of the 1st test day are also used.
+3. A naive forecast is computed for comparison. The naive forecast is the observed values `naive_lag` cycles before. For daily cycles, `naive_lag = 7` is the same day of the previous week.
+4. RMSE and MAPE are computed for both forecasts:
 
 $$\text{RMSE} = \sqrt{\frac{1}{n}\sum_{t=1}^{n}\left(y_t - \hat{y}_t\right)^2}, \qquad \text{MAPE} = \frac{100}{n}\sum_{t=1}^{n}\left|\frac{y_t - \hat{y}_t}{y_t}\right|$$
 
-Burada $y_t$ gerçek değer, $\hat{y}_t$ tahmindir.
+Here $y_t$ is the observed value and $\hat{y}_t$ the forecast.
 
-5. Tahmin aralıkları için kapsama oranı hesaplanır: gerçek değerlerin yüzde kaçının aralığın içinde kaldığı. Yüzde 80'lik aralıkta bu oranın 80'e yakın olması beklenir. Aralıkların ortalama genişliği de verilir.
+5. The coverage of the prediction intervals is computed, that is the percentage of the observed values that fall inside the interval. For the 80% interval this percentage is expected to be close to 80. The mean width of the intervals is also reported.
 
-Aşağıdaki örnekte `nottem`'in son 3 yılı test edildi ve naive tahmin olarak bir önceki yıl kullanıldı (`naive_lag = 1`).
+```{=latex}
+\keepspace{20\baselineskip}
+```
 
-```{r degerlendirme, echo = TRUE}
+In the example below, the last 3 years of `nottem` were tested and the previous year was used as the naive forecast (`naive_lag = 1`).
+
+```{r evaluation, echo = TRUE}
 ev <- evaluate(nottem, test_days = 3, naive_lag = 1)
 ev
 ```
 
-PSF'nin hatası (RMSE `r virgul(ev$summary$RMSE[1])`, MAPE yüzde `r virgul(ev$summary$MAPE[1])`) önceki yılı tekrar eden naive tahminin hatasından (RMSE `r virgul(ev$summary$RMSE[2])`, MAPE yüzde `r virgul(ev$summary$MAPE[2])`) `r if (ev$summary$RMSE[1] < ev$summary$RMSE[2]) "düşük" else "yüksek"`. Kapsama oranı yüzde 80'lik aralıkta yüzde `r virgul(ev$coverage$coverage[1])`, yüzde 95'lik aralıkta yüzde `r virgul(ev$coverage$coverage[2])`. Üç yıllık test dönemi 36 değer içerdiği için bu oranlar ancak kaba bir fikir veriyor.
+The error of PSF (RMSE `r dec2(ev$summary$RMSE[1])`, MAPE `r dec2(ev$summary$MAPE[1])`%) is `r if (ev$summary$RMSE[1] < ev$summary$RMSE[2]) "lower" else "higher"` than the error of the naive forecast that repeats the previous year (RMSE `r dec2(ev$summary$RMSE[2])`, MAPE `r dec2(ev$summary$MAPE[2])`%). The coverage is `r dec2(ev$coverage$coverage[1])`% for the 80% interval and `r dec2(ev$coverage$coverage[2])`% for the 95% interval. The three test years contain only 36 values, so these percentages give only a rough idea.
 
-# Uygulamalar
+# Applications
 
-## Veri setleri
+## Datasets
 
-Paket üç elektrik yükü verisiyle test edildi (Tablo \@ref(tab:veriler)). Veriler paketin `data-raw/` klasöründeki script'lerle hazırlandı. Her script üç şeyi kontrol eder: her günde eksiksiz değer var (saatlik veride 24, yarım saatlik veride 48), tekrar eden saat yok ve eksik değer yok.
+The package was tested on three electricity load datasets (Table \@ref(tab:datasets)). The data were prepared with the scripts in the `data-raw/` folder of the package. Each script checks three things: every day has all of its values (24 for hourly data and 48 for data recorded every 30 minutes), no hour is repeated and no value is missing.
 
-| Veri | Bölge | Dönem | Gün | Günlük değer | Kaynak |
+| Data | Region | Period | Days | Values per day | Source |
 |:----------|:---------|:-------------|:----|:-----|:----------------|
-| Gerçek Zamanlı Tüketim | Türkiye | 1 Ocak 2016 ile 12 Ekim 2026 | 3.938 | 24 | @epias |
-| `vic_elec` | Avustralya, Victoria | 1 Ocak 2012 ile 30 Aralık 2014 | 1.095 | 48 | @R-tsibbledata |
-| `taylor` | İngiltere ve Galler | 5 Haziran ile 27 Ağustos 2000 | 84 | 48 | @taylor2003, @hyndman2008forecast |
+| Real Time Consumption | Türkiye | 1 January 2016 to 12 October 2026 | 3,938 | 24 | @epias |
+| `vic_elec` | Australia, Victoria | 1 January 2012 to 30 December 2014 | 1,095 | 48 | @R-tsibbledata |
+| `taylor` | England and Wales | 5 June to 27 August 2000 | 84 | 48 | @taylor2003, @hyndman2008forecast |
 
-Table: (\#tab:veriler) Uygulamada kullanılan veri setleri.
+Table: (\#tab:datasets) Datasets used in the application.
 
-`vic_elec` Melbourne yerel saatiyle kaydedilmiş. Bu yüzden yaz saatine geçilen günde 46, kış saatine dönülen günde 50 değer var. Seri, yaz saati uygulanmayan AEST saatine (UTC+10) çevrildi ve her gün 48 değer oldu. Avustralya elektrik piyasası da bu saati kullanıyor.
+`vic_elec` was recorded in Melbourne local time. So the day when daylight saving time starts has 46 values and the day when it ends has 50. The series was converted to AEST (UTC+10), which does not use daylight saving time, and every day then had 48 values. The Australian electricity market also uses this time.
 
-Türkiye 27 Mart 2016'da yaz saatine geçti ve bu gün 23 saat sürdü. EPİAŞ verisinde bu günün 02:00 değeri 0, 04:00 değeri ise iki kez yazılmış. 0 eksik değer sayıldı, tekrar eden satır silindi, 02:00 ve 03:00 değerleri doğrusal interpolasyonla dolduruldu.
+Türkiye switched to daylight saving time on 27 March 2016, and this day lasted 23 hours. In the EPİAŞ data, the 02:00 value of this day is 0 and the 04:00 value is written twice. The 0 was treated as missing, the repeated row was removed and the values for 02:00 and 03:00 were filled by linear interpolation.
 
-EPİAŞ'ın ertesi gün için yayımladığı Yük Tahmin Planı da indirildi. Planda beş gün eksik ya da sıfır olduğu için bu günler eksik bırakıldı. Plan gerçek tüketimden ortalama yüzde 2,8 sapıyor (MAPE). psfplus Türkiye verisinde bu planla da karşılaştırıldı.
+The Load Estimation Plan, which EPİAŞ publishes for the next day, was also downloaded. Five days of the plan are missing or zero, so these days were left missing. The plan deviates from the actual consumption by 2.8% on average (MAPE). psfplus was also compared with this plan on the data from Türkiye.
 
-## Sonuçlar
+## Results
 
-```{r sonucveri, include = FALSE}
-# Bu bölümdeki sayılar karsilastirma/sonuclar.R script'inin kaydettiği dosyalardan okunur
+```{r resultdata, include = FALSE}
+# The numbers in this section are read from the files saved by the script karsilastirma/sonuclar.R
 sonuc <- read.csv("../karsilastirma/sonuclar.csv", fileEncoding = "UTF-8")
 psf05 <- read.csv("../karsilastirma/psf05_calistirmalar.csv", fileEncoding = "UTF-8")
 gunluk <- read.csv("../karsilastirma/gunluk_hatalar.csv", fileEncoding = "UTF-8")
 gunluk$tarih <- as.Date(gunluk$tarih)
+# English names of the datasets and methods stored in Turkish in the CSV files
+data_en <- c("Türkiye" = "Türkiye", "Victoria" = "Victoria", "İngiltere ve Galler" = "England and Wales")
+method_en <- c("PSF 0.5" = "PSF 0.5", "psfplus takvimsiz" = "psfplus without calendar",
+               "psfplus takvimli" = "psfplus with calendar", "Naive" = "Naive", "EPİAŞ planı" = "EPİAŞ plan")
 s <- function(veri, yontem, olcu = "MAPE") sonuc[sonuc$veri == veri & sonuc$yontem == yontem, olcu]
-m <- function(veri, yontem) virgul(s(veri, yontem))
-virgul1 <- function(x) format(round(x, 1), nsmall = 1, decimal.mark = ",")
-mw <- function(x) formatC(round(x), format = "d", big.mark = ".", decimal.mark = ",")
-psf05_fark <- max(tapply(psf05$MAPE, psf05$veri, function(x) diff(range(x))))
+m <- function(veri, yontem) dec2(s(veri, yontem))
+dec1 <- function(x) format(round(x, 1), nsmall = 1)
+mw <- function(x) formatC(round(x), format = "d", big.mark = ",")
+psf05_diff <- max(tapply(psf05$MAPE, psf05$veri, function(x) diff(range(x))))
 tr <- gunluk[gunluk$veri == "Türkiye" & gunluk$yontem %in% c("psfplus takvimli", "Naive"), ]
-tr$hafta <- as.integer(tr$tarih - min(tr$tarih)) %/% 7 + 1
-tr_haftalik <- function(yontem) tapply(tr$MAPE[tr$yontem == yontem], tr$hafta[tr$yontem == yontem], mean)
-tr_ilk <- head(tr[tr$yontem == "psfplus takvimli", ], 6)
+tr$week <- as.integer(tr$tarih - min(tr$tarih)) %/% 7 + 1
+tr_weekly <- function(yontem) tapply(tr$MAPE[tr$yontem == yontem], tr$week[tr$yontem == yontem], mean)
+tr_first <- head(tr[tr$yontem == "psfplus takvimli", ], 6)
 ep <- readRDS("../data-raw/temiz/epias_yuk.rds")
-ep_hafta <- tapply(tail(tapply(ep$yuk, ep$tarih, mean), 56), rep(1:8, each = 7), mean)
+ep_week <- tapply(tail(tapply(ep$yuk, ep$tarih, mean), 56), rep(1:8, each = 7), mean)
 vic05 <- psf05[psf05$veri == "Victoria", ]
 vic05_33 <- sum(vic05$k == 3 & vic05$w == 3)
 vic <- gunluk[gunluk$veri == "Victoria", ]
-vic_tatil <- function(yontem) mean(vic$MAPE[vic$yontem == yontem & vic$gun_tipi == "holiday"])
-az_komsu <- sum(vic$komsu[vic$yontem == "psfplus takvimsiz"] < 5)
+vic_holiday <- function(yontem) mean(vic$MAPE[vic$yontem == yontem & vic$gun_tipi == "holiday"])
+few_neighbors <- sum(vic$komsu[vic$yontem == "psfplus takvimsiz"] < 5)
 ing <- "İngiltere ve Galler"
 tay <- gunluk[gunluk$veri == ing & gunluk$yontem %in% c("psfplus takvimli", "Naive"), ]
-tay$hafta <- as.integer(tay$tarih - min(tay$tarih)) %/% 7 + 1
-haftalik <- function(yontem, olcu) tapply(tay[[olcu]][tay$yontem == yontem], tay$hafta[tay$yontem == yontem], mean)
+tay$week <- as.integer(tay$tarih - min(tay$tarih)) %/% 7 + 1
+weekly <- function(yontem, olcu) tapply(tay[[olcu]][tay$yontem == yontem], tay$week[tay$yontem == yontem], mean)
 ty <- readRDS("../data-raw/temiz/taylor_yuk.rds")
-tay_egitim <- mean(ty$yuk[ty$tarih < min(tay$tarih)])
-tay_onceki <- mean(ty$yuk[ty$tarih >= min(tay$tarih) - 7 & ty$tarih < min(tay$tarih)])
-tay_hafta1 <- haftalik("psfplus takvimli", "gercek")[1]
-tay_mape <- haftalik("psfplus takvimli", "MAPE")
-tay_kapsama <- haftalik("psfplus takvimli", "kapsama_80")
+tay_train <- mean(ty$yuk[ty$tarih < min(tay$tarih)])
+tay_before <- mean(ty$yuk[ty$tarih >= min(tay$tarih) - 7 & ty$tarih < min(tay$tarih)])
+tay_week1 <- weekly("psfplus takvimli", "gercek")[1]
+tay_mape <- weekly("psfplus takvimli", "MAPE")
+tay_coverage <- weekly("psfplus takvimli", "kapsama_80")
 ```
 
-Her veride son 28 gün test edildi. Bu günler Türkiye verisinde 15 Eylül ile 12 Ekim 2026, Victoria verisinde 3 ile 30 Aralık 2014, İngiltere ve Galler verisinde 31 Temmuz ile 27 Ağustos 2000 arasıdır. Yöntem `evaluate()` ile aynıdır. $K$ ve $W$ test öncesindeki günlerle seçildi, sonra her test günü kendisinden önceki bütün günlerle tahmin edildi. PSF 0.5 de aynı yöntemle ve kendi $K$ ve $W$ seçimiyle çalıştırıldı. Takvimsiz psfplus `dates` verilmeden, takvimli psfplus `dates` ve tatil günleri (`holidays`) verilerek kuruldu. Tatiller Türkiye için `tr_holidays` verisinden, Victoria için verinin kendi tatil sütunundan alındı. Naive tahmin geçen haftanın aynı günüdür. Sonuçlar Tablo \@ref(tab:sonuc)'te. Bunları üreten script paketin `karsilastirma/sonuclar.R` dosyasındadır.
+The last 28 days of each dataset were tested. These are the days from 15 September to 12 October 2026 for Türkiye, from 3 to 30 December 2014 for Victoria and from 31 July to 27 August 2000 for England and Wales. The method is the same as in `evaluate()`. $K$ and $W$ were chosen with the days before the test period, and then each test day was forecasted from all the days before it. PSF 0.5 was also run with the same method and its own choice of $K$ and $W$. psfplus without calendar was fitted without `dates`, and psfplus with calendar was fitted with `dates` and the holidays (`holidays`). The holidays were taken from the `tr_holidays` data for Türkiye and from the holiday column of the data for Victoria. The naive forecast is the same day of the previous week. The results are in Table \@ref(tab:results). The script that produces them is in the file `karsilastirma/sonuclar.R` of the package.
 
-PSF 0.5 k-means'i tek başlangıçla çalıştırdığı için sonucu çalıştırmadan çalıştırmaya değişebilir. Bu yüzden PSF 0.5 on kez çalıştırıldı ve tabloya ortalaması yazıldı. Bu verilerde fark küçüktü: aynı verideki on çalıştırmanın MAPE değerleri arasındaki fark en çok `r virgul(psf05_fark)` puan. psfplus her çalıştırmada aynı sonucu verir.
+PSF 0.5 runs k-means with a single start, so its result can change from run to run. Therefore PSF 0.5 was run ten times and the table shows the mean. The differences were small on these data: the MAPE values of the ten runs on the same dataset differed by at most `r dec2(psf05_diff)` percentage points. In psfplus, k-means runs with a hundred starts through the `nstart` argument (default 100) and the best clustering is kept. Therefore psfplus gives the same result in every run.
 
-```{r sonuc}
-f1 <- function(x) ifelse(is.na(x), "", formatC(round(x, 1), format = "f", digits = 1, decimal.mark = ","))
-f2 <- function(x) ifelse(is.na(x), "", formatC(round(x, 2), format = "f", digits = 2, decimal.mark = ","))
-knitr::kable(data.frame(Veri = ifelse(duplicated(sonuc$veri), "", sonuc$veri), Yöntem = sonuc$yontem,
+```{=latex}
+\keepspace{28\baselineskip}
+```
+
+```{r results}
+f1 <- function(x) ifelse(is.na(x), "", formatC(round(x, 1), format = "f", digits = 1))
+f2 <- function(x) ifelse(is.na(x), "", formatC(round(x, 2), format = "f", digits = 2))
+knitr::kable(data.frame(Data = ifelse(duplicated(sonuc$veri), "", data_en[sonuc$veri]),
+                        Method = method_en[sonuc$yontem],
                         `RMSE (MW)` = mw(sonuc$RMSE), `MAPE (%)` = f2(sonuc$MAPE),
-                        `Kapsama %80` = f1(sonuc$kapsama_80), `Kapsama %95` = f1(sonuc$kapsama_95),
-                        check.names = FALSE),
+                        `Coverage 80%` = f1(sonuc$kapsama_80), `Coverage 95%` = f1(sonuc$kapsama_95),
+                        check.names = FALSE, row.names = NULL),
              format = "pipe", align = "llrrrr",
-             caption = "(\\#tab:sonuc) Son 28 günün tahmin hataları. RMSE MW cinsinden, MAPE ve kapsama oranı yüzde olarak. Kapsama oranı psfplus'ın yüzde 80 ve yüzde 95'lik tahmin aralıkları için. PSF 0.5 satırları on çalıştırmanın ortalamasıdır.")
+             caption = "(\\#tab:results) Forecast errors over the last 28 days. RMSE is in MW, MAPE and coverage in percent. The coverage refers to the 80% and 95% prediction intervals of psfplus. The PSF 0.5 rows are the means of ten runs.")
 ```
 
-Türkiye verisinde takvimli psfplus'ın MAPE'si yüzde `r m("Türkiye", "psfplus takvimli")`. Bu hata PSF 0.5'ten (yüzde `r m("Türkiye", "PSF 0.5")`) ve takvimsiz psfplus'tan (yüzde `r m("Türkiye", "psfplus takvimsiz")`) düşük. Naive tahminin MAPE'si (yüzde `r m("Türkiye", "Naive")`) takvimli psfplus'la neredeyse aynı, RMSE'si ise daha düşük (`r mw(s("Türkiye", "Naive", "RMSE"))` ve `r mw(s("Türkiye", "psfplus takvimli", "RMSE"))` MW). RMSE büyük hataları daha çok cezalandırır ve psfplus'ın büyük hataları test döneminin ilk günlerinde. Yaz sonunda yük her hafta düştü: 18 Ağustos ile 12 Ekim arasında haftalık ortalama `r mw(ep_hafta[1])` MW'tan `r mw(ep_hafta[8])` MW'a indi. 15 ile 20 Eylül arasındaki ilk altı test gününde komşu günlerin yaklaşık dörtte üçü Temmuz ve Ağustos günleriydi. Bu günlerde tahminler ortalama `r mw(mean(tr_ilk$sapma))` MW yüksek kaldı ve MAPE yüzde `r virgul(min(tr_ilk$MAPE))` ile `r virgul(max(tr_ilk$MAPE))` arasında oldu. İkinci ve üçüncü haftada takvimli psfplus'ın MAPE'si yüzde `r virgul(tr_haftalik("psfplus takvimli")[2])` ve `r virgul(tr_haftalik("psfplus takvimli")[3])`, naive tahminin yüzde `r virgul(tr_haftalik("Naive")[2])` ve `r virgul(tr_haftalik("Naive")[3])`. En iyi sonucu yüzde `r m("Türkiye", "EPİAŞ planı")` ile EPİAŞ'ın Yük Tahmin Planı verdi. Planın bu dört haftadaki hatası bütün dönemdeki ortalamasından (yüzde 2,8) da düşük. psfplus sadece geçmiş yük değerlerini kullanıyor ve bu planın gerisinde kaldı.
+On the data from Türkiye, the MAPE of psfplus with calendar is `r m("Türkiye", "psfplus takvimli")`%. This error is lower than those of PSF 0.5 (`r m("Türkiye", "PSF 0.5")`%) and psfplus without calendar (`r m("Türkiye", "psfplus takvimsiz")`%). The MAPE of the naive forecast (`r m("Türkiye", "Naive")`%) is almost the same as that of psfplus with calendar, but its RMSE is lower (`r mw(s("Türkiye", "Naive", "RMSE"))` and `r mw(s("Türkiye", "psfplus takvimli", "RMSE"))` MW). RMSE penalizes large errors more, and the large errors of psfplus are in the first days of the test period. The load fell every week at the end of the summer. Between 18 August and 12 October the weekly mean dropped from `r mw(ep_week[1])` MW to `r mw(ep_week[8])` MW. In the first six test days, from 15 to 20 September, about three quarters of the neighbor days were days in July and August. On these days the forecasts were on average `r mw(mean(tr_first$sapma))` MW too high and the MAPE was between `r dec2(min(tr_first$MAPE))`% and `r dec2(max(tr_first$MAPE))`%. In the second and third weeks, the MAPE of psfplus with calendar was `r dec2(tr_weekly("psfplus takvimli")[2])`% and `r dec2(tr_weekly("psfplus takvimli")[3])`%, and that of the naive forecast was `r dec2(tr_weekly("Naive")[2])`% and `r dec2(tr_weekly("Naive")[3])`%. The best result, `r m("Türkiye", "EPİAŞ planı")`%, came from the Load Estimation Plan of EPİAŞ. The error of the plan over these four weeks is even lower than its mean over the whole period (2.8%). psfplus uses only past load values and stayed behind this plan.
 
-Victoria verisinde takvim bilgisi en büyük farkı yarattı. Takvimli psfplus'ın MAPE'si yüzde `r m("Victoria", "psfplus takvimli")`, takvimsiz psfplus'ınki yüzde `r m("Victoria", "psfplus takvimsiz")`. Test dönemindeki 25 ve 26 Aralık tatil günleridir. Bu iki günde takvimsiz psfplus'ın MAPE'si yüzde `r virgul(vic_tatil("psfplus takvimsiz"))`, takvimli psfplus'ınki yüzde `r virgul(vic_tatil("psfplus takvimli"))`. Takvimsiz psfplus PSF 0.5'ten de (yüzde `r m("Victoria", "PSF 0.5")`) kötü. Bunun nedeni pencere boyutu. Takvimsiz psfplus test öncesindeki 28 güne bakarak $W$ = `r s("Victoria", "psfplus takvimsiz", "w")` seçti. Dizi uzadıkça geçmişte daha az tekrarlanır. Bu yüzden 28 test gününün `r az_komsu` tanesinde 5'ten az komşu vardı ve tahmin bu birkaç güne dayandı. PSF 0.5 on çalıştırmanın `r vic05_33` tanesinde $K$ = 3 ve $W$ = 3 seçti, takvimli psfplus da $W$ = `r s("Victoria", "psfplus takvimli", "w")` seçti.
+On the data from Victoria, calendar information made the largest difference. The MAPE of psfplus with calendar is `r m("Victoria", "psfplus takvimli")`%, and that of psfplus without calendar is `r m("Victoria", "psfplus takvimsiz")`%. The test period contains two holidays, 25 and 26 December. On these two days the MAPE of psfplus without calendar was `r dec2(vic_holiday("psfplus takvimsiz"))`% and that of psfplus with calendar was `r dec2(vic_holiday("psfplus takvimli"))`%. psfplus without calendar is even worse than PSF 0.5 (`r m("Victoria", "PSF 0.5")`%). The reason is the window size. Looking at the 28 days before the test period, psfplus without calendar chose $W$ = `r s("Victoria", "psfplus takvimsiz", "w")`. The longer the sequence, the less often it occurs in the past. So `r few_neighbors` of the 28 test days had fewer than 5 neighbors, and their forecasts relied on these few days. PSF 0.5 chose $K$ = 3 and $W$ = 3 in `r vic05_33` of the ten runs, and psfplus with calendar also chose $W$ = `r s("Victoria", "psfplus takvimli", "w")`.
 
-İngiltere ve Galler verisinde psfplus'ın MAPE'si yüzde `r m(ing, "psfplus takvimli")`, PSF 0.5'inki yüzde `r m(ing, "PSF 0.5")`. En iyi sonucu yüzde `r m(ing, "Naive")` ile naive tahmin verdi. Bu veride tatil yok. $K$ = `r s(ing, "psfplus takvimli", "k")` ile kümeler hafta içi ve hafta sonu günlerini zaten ayırıyor. Bu yüzden son `r s(ing, "psfplus takvimli", "w")` günün küme dizisi tahmin edilen günün tipini de belirliyor ve takvim bilgisi sonucu değiştirmedi. psfplus'ın MAPE'si test döneminin ilk haftasında yüzde `r virgul(tay_mape[1])`, sonraki üç haftada yüzde `r virgul(min(tay_mape[2:4]))` ile `r virgul(max(tay_mape[2:4]))` arasında. 31 Temmuz ile 6 Ağustos arasındaki bu ilk haftada ortalama yük `r mw(tay_hafta1)` MW, test öncesindeki günlerin ortalamasından (`r mw(tay_egitim)` MW) yüzde `r round(100 * (1 - tay_hafta1 / tay_egitim))` düşük. Komşu günler bu daha yüksek dönemden geldiği için psfplus o haftanın yükünü ortalama `r mw(haftalik("psfplus takvimli", "sapma")[1])` MW yüksek tahmin etti. Test döneminden önceki hafta da düşük olduğu için (ortalama `r mw(tay_onceki)` MW) naive tahminin ilk haftadaki MAPE'si yüzde `r virgul(haftalik("Naive", "MAPE")[1])`. İkinci ve üçüncü haftada psfplus naive tahminden iyi.
+On the data from England and Wales, the MAPE of psfplus is `r m(ing, "psfplus takvimli")`% and that of PSF 0.5 is `r m(ing, "PSF 0.5")`%. The best result, `r m(ing, "Naive")`%, came from the naive forecast. There are no holidays in these data. With $K$ = `r s(ing, "psfplus takvimli", "k")` the clusters already separate weekdays from weekend days. So the cluster sequence of the last `r s(ing, "psfplus takvimli", "w")` days also determines the type of the forecasted day, and calendar information did not change the result. The MAPE of psfplus was `r dec2(tay_mape[1])`% in the first week of the test period and between `r dec2(min(tay_mape[2:4]))`% and `r dec2(max(tay_mape[2:4]))`% in the next three weeks. In this first week, from 31 July to 6 August, the mean load was `r mw(tay_week1)` MW, `r round(100 * (1 - tay_week1 / tay_train))`% lower than the mean of the days before the test period (`r mw(tay_train)` MW). Since the neighbor days came from this higher period, psfplus forecasted the load of that week on average `r mw(weekly("psfplus takvimli", "sapma")[1])` MW too high. The week before the test period was also low (`r mw(tay_before)` MW on average), so the MAPE of the naive forecast in the first week was `r dec2(weekly("Naive", "MAPE")[1])`%. In the second and third weeks psfplus was better than the naive forecast.
 
-Takvimli psfplus'ın yüzde 80'lik aralıklarının kapsama oranı Türkiye verisinde yüzde `r virgul1(s("Türkiye", "psfplus takvimli", "kapsama_80"))`, Victoria verisinde yüzde `r virgul1(s("Victoria", "psfplus takvimli", "kapsama_80"))`, İngiltere ve Galler verisinde yüzde `r virgul1(s(ing, "psfplus takvimli", "kapsama_80"))`. Türkiye verisinde oran 80'in biraz üstünde, Victoria verisinde biraz altında. İngiltere ve Galler verisinde oranı yine ilk hafta düşürüyor. Bu haftada kapsama oranı yüzde `r virgul1(tay_kapsama[1])`, sonraki üç haftada yüzde `r virgul1(min(tay_kapsama[2:4]))` ile `r virgul1(max(tay_kapsama[2:4]))` arasında.
+The coverage of the 80% intervals of psfplus with calendar is `r dec1(s("Türkiye", "psfplus takvimli", "kapsama_80"))`% on the data from Türkiye, `r dec1(s("Victoria", "psfplus takvimli", "kapsama_80"))`% on Victoria and `r dec1(s(ing, "psfplus takvimli", "kapsama_80"))`% on England and Wales. On the data from Türkiye the coverage is slightly above 80 and on Victoria slightly below. On England and Wales the first week again pulls it down. In this week the coverage was `r dec1(tay_coverage[1])`%, and in the next three weeks it was between `r dec1(min(tay_coverage[2:4]))`% and `r dec1(max(tay_coverage[2:4]))`%.
 
-# Sonuç
+# Conclusion
 
-psfplus'ın bu sürümü PSF 0.5'teki dört sorunu düzeltiyor ve dört yenilik ekliyor:
+This version of psfplus fixes the four problems of PSF 0.5 and adds four new features:
 
-1. **Değerlendirme.** `evaluate()` son günleri o güne kadarki veriyle tahmin edip RMSE, MAPE ve aralıkların kapsama oranını hesaplıyor.
-2. **$W$ seçimi.** $W$ son güne göre değil, son 28 günün ortalama hatasına göre seçiliyor.
-3. **Tahmin aralığı.** Eşleşen günlerin her saatteki kantilleri, az komşu varsa son günlerin hataları aralığı veriyor.
-4. **Takvim bilgisi.** Ortalamaya sadece tahmin edilen günle aynı tipteki günler giriyor.
+1. **Evaluation.** `evaluate()` forecasts the last days from the data up to each day and computes RMSE, MAPE and the coverage of the intervals.
+2. **Choice of $W$.** $W$ is chosen by the mean error over the last 28 days instead of the last day.
+3. **Prediction intervals.** The quantiles of the matched days at each hour give the interval, or the errors of the last days when there are few neighbors.
+4. **Calendar information.** Only the days of the same type as the forecasted day enter the mean.
 
-Paket üç elektrik yükü verisinin son 28 gününde test edildi. Takvimli psfplus üç veride de PSF 0.5'ten düşük hata verdi. Takvim bilgisi en çok, test döneminde iki tatil günü olan Victoria verisinde işe yaradı. Geçen haftanın aynı gününü tekrar eden naive tahmin Türkiye verisinde MAPE'de psfplus'a yakın, RMSE'de ondan iyi. İngiltere ve Galler verisinde iki ölçüde de psfplus'tan iyi. Türkiye verisinde en iyi sonucu EPİAŞ'ın Yük Tahmin Planı verdi. psfplus sadece geçmiş yük değerlerini kullanıyor. Türkiye ile İngiltere ve Galler verilerinin ilk test günlerinde olduğu gibi yük düştüğünde, geçmişten gelen komşu günler bu düşüşü yansıtmıyor ve tahmin yüksek kalıyor.
+The package was tested on the last 28 days of three electricity load datasets. psfplus with calendar had lower errors than PSF 0.5 on all three. Calendar information helped most on the Victoria data, which has two holidays in the test period. The naive forecast that repeats the same day of the previous week was close to psfplus in MAPE and better in RMSE on the data from Türkiye. On England and Wales it was better than psfplus in both measures. On the data from Türkiye the best result came from the Load Estimation Plan of EPİAŞ. psfplus uses only past load values. When the load falls, as in the first test days of the data from Türkiye and from England and Wales, the neighbor days from the past do not reflect this fall and the forecast stays too high.
+
+# Acknowledgements {-}
+
+Claude Opus 5.5 by Anthropic was used to help write the R code of the package. It was used for writing the code and fixing syntax errors.

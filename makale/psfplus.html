@@ -111,38 +111,38 @@ margin-left: 2em;
 </style>
 
   <!--radix_placeholder_meta_tags-->
-  <title>psfplus: Elektrik Yükü Tahmini için PSF Tabanlı Bir R Paketi</title>
+  <title>psfplus: A New R Package Based on PSF</title>
 
-  <meta property="description" itemprop="description" content="PSF (Pattern Sequence based Forecasting) algoritması seriyi günlere böler, günleri kümeler ve son günlerin küme dizisini geçmişte arayarak ertesi günü tahmin eder. Algoritmanın R paketi PSF&#39;nin son sürümü 0.5&#39;tir (2022). Bu sürüm seride tek bir eksik değer olduğunda hata veriyor, seri uzunluğu döngünün katı değilse en yeni değerleri atıyor ve bazı veri biçimlerini yanlış okuyor. Bu çalışmada PSF 0.5&#39;in kodundan başlatılan psfplus paketi tanıtılıyor. psfplus bu sorunları düzeltiyor ve üç özellik ekliyor: pencere boyutu son günlerin ortalama hatasına göre seçiliyor, tahminle birlikte tahmin aralığı veriliyor ve sadece tahmin edilen günle aynı tipteki günler (hafta içi, cumartesi, pazar, tatil) kullanılıyor. Tahminleri geçmiş günler üzerinde RMSE, MAPE ve aralıkların kapsama oranıyla ölçen evaluate() fonksiyonu da ekleniyor. Paket Türkiye, Avustralya ve İngiltere elektrik yükü verilerinin son 28 gününde test edildi. Takvim bilgisiyle kurulan psfplus üç veride de PSF 0.5&#39;ten düşük hata verdi. Geçen haftanın aynı gününü tekrar eden naive tahmin İngiltere verisinde psfplus&#39;tan iyi sonuç verdi. Türkiye verisinde naive tahminin MAPE&#39;si psfplus&#39;a yakın, RMSE&#39;si daha düşük. EPİAŞ&#39;ın kendi yük tahmini Türkiye verisinde hepsinden iyi." />
+  <meta property="description" itemprop="description" content="The PSF (Pattern Sequence based Forecasting) algorithm forecasts the next day from past days that followed the same sequence of day clusters. Its R package PSF 0.5 (2022) has four problems, for example it fails on a single missing value. This work introduces psfplus, which fixes these problems and adds three features and an evaluation function. It chooses the window size by the mean error over the last days, gives prediction intervals and uses only days of the forecasted day&#39;s type. The package was tested on the last 28 days of electricity load data from Türkiye, Australia and England and Wales. With calendar information, psfplus outperformed PSF 0.5 on all three datasets. A naive forecast repeating the previous week was close to psfplus on the Turkish data and better on the data from England and Wales. EPİAŞ&#39;s own load forecast was the best on the Turkish data." />
 
 
   <!--  https://schema.org/Article -->
-  <meta property="article:published" itemprop="datePublished" content="2026-11-05" />
-  <meta property="article:created" itemprop="dateCreated" content="2026-11-05" />
+  <meta property="article:published" itemprop="datePublished" content="2026-12-08" />
+  <meta property="article:created" itemprop="dateCreated" content="2026-12-08" />
   <meta name="article:author" content="Oğulcan Akca" />
 
   <!--  https://developers.facebook.com/docs/sharing/webmasters#markup -->
-  <meta property="og:title" content="psfplus: Elektrik Yükü Tahmini için PSF Tabanlı Bir R Paketi" />
+  <meta property="og:title" content="psfplus: A New R Package Based on PSF" />
   <meta property="og:type" content="article" />
-  <meta property="og:description" content="PSF (Pattern Sequence based Forecasting) algoritması seriyi günlere böler, günleri kümeler ve son günlerin küme dizisini geçmişte arayarak ertesi günü tahmin eder. Algoritmanın R paketi PSF&#39;nin son sürümü 0.5&#39;tir (2022). Bu sürüm seride tek bir eksik değer olduğunda hata veriyor, seri uzunluğu döngünün katı değilse en yeni değerleri atıyor ve bazı veri biçimlerini yanlış okuyor. Bu çalışmada PSF 0.5&#39;in kodundan başlatılan psfplus paketi tanıtılıyor. psfplus bu sorunları düzeltiyor ve üç özellik ekliyor: pencere boyutu son günlerin ortalama hatasına göre seçiliyor, tahminle birlikte tahmin aralığı veriliyor ve sadece tahmin edilen günle aynı tipteki günler (hafta içi, cumartesi, pazar, tatil) kullanılıyor. Tahminleri geçmiş günler üzerinde RMSE, MAPE ve aralıkların kapsama oranıyla ölçen evaluate() fonksiyonu da ekleniyor. Paket Türkiye, Avustralya ve İngiltere elektrik yükü verilerinin son 28 gününde test edildi. Takvim bilgisiyle kurulan psfplus üç veride de PSF 0.5&#39;ten düşük hata verdi. Geçen haftanın aynı gününü tekrar eden naive tahmin İngiltere verisinde psfplus&#39;tan iyi sonuç verdi. Türkiye verisinde naive tahminin MAPE&#39;si psfplus&#39;a yakın, RMSE&#39;si daha düşük. EPİAŞ&#39;ın kendi yük tahmini Türkiye verisinde hepsinden iyi." />
+  <meta property="og:description" content="The PSF (Pattern Sequence based Forecasting) algorithm forecasts the next day from past days that followed the same sequence of day clusters. Its R package PSF 0.5 (2022) has four problems, for example it fails on a single missing value. This work introduces psfplus, which fixes these problems and adds three features and an evaluation function. It chooses the window size by the mean error over the last days, gives prediction intervals and uses only days of the forecasted day&#39;s type. The package was tested on the last 28 days of electricity load data from Türkiye, Australia and England and Wales. With calendar information, psfplus outperformed PSF 0.5 on all three datasets. A naive forecast repeating the previous week was close to psfplus on the Turkish data and better on the data from England and Wales. EPİAŞ&#39;s own load forecast was the best on the Turkish data." />
   <meta property="og:locale" content="en_US" />
 
   <!--  https://dev.twitter.com/cards/types/summary -->
   <meta property="twitter:card" content="summary" />
-  <meta property="twitter:title" content="psfplus: Elektrik Yükü Tahmini için PSF Tabanlı Bir R Paketi" />
-  <meta property="twitter:description" content="PSF (Pattern Sequence based Forecasting) algoritması seriyi günlere böler, günleri kümeler ve son günlerin küme dizisini geçmişte arayarak ertesi günü tahmin eder. Algoritmanın R paketi PSF&#39;nin son sürümü 0.5&#39;tir (2022). Bu sürüm seride tek bir eksik değer olduğunda hata veriyor, seri uzunluğu döngünün katı değilse en yeni değerleri atıyor ve bazı veri biçimlerini yanlış okuyor. Bu çalışmada PSF 0.5&#39;in kodundan başlatılan psfplus paketi tanıtılıyor. psfplus bu sorunları düzeltiyor ve üç özellik ekliyor: pencere boyutu son günlerin ortalama hatasına göre seçiliyor, tahminle birlikte tahmin aralığı veriliyor ve sadece tahmin edilen günle aynı tipteki günler (hafta içi, cumartesi, pazar, tatil) kullanılıyor. Tahminleri geçmiş günler üzerinde RMSE, MAPE ve aralıkların kapsama oranıyla ölçen evaluate() fonksiyonu da ekleniyor. Paket Türkiye, Avustralya ve İngiltere elektrik yükü verilerinin son 28 gününde test edildi. Takvim bilgisiyle kurulan psfplus üç veride de PSF 0.5&#39;ten düşük hata verdi. Geçen haftanın aynı gününü tekrar eden naive tahmin İngiltere verisinde psfplus&#39;tan iyi sonuç verdi. Türkiye verisinde naive tahminin MAPE&#39;si psfplus&#39;a yakın, RMSE&#39;si daha düşük. EPİAŞ&#39;ın kendi yük tahmini Türkiye verisinde hepsinden iyi." />
+  <meta property="twitter:title" content="psfplus: A New R Package Based on PSF" />
+  <meta property="twitter:description" content="The PSF (Pattern Sequence based Forecasting) algorithm forecasts the next day from past days that followed the same sequence of day clusters. Its R package PSF 0.5 (2022) has four problems, for example it fails on a single missing value. This work introduces psfplus, which fixes these problems and adds three features and an evaluation function. It chooses the window size by the mean error over the last days, gives prediction intervals and uses only days of the forecasted day&#39;s type. The package was tested on the last 28 days of electricity load data from Türkiye, Australia and England and Wales. With calendar information, psfplus outperformed PSF 0.5 on all three datasets. A naive forecast repeating the previous week was close to psfplus on the Turkish data and better on the data from England and Wales. EPİAŞ&#39;s own load forecast was the best on the Turkish data." />
 
   <!--  https://scholar.google.com/intl/en/scholar/inclusion.html#indexing -->
-  <meta name="citation_title" content="psfplus: Elektrik Yükü Tahmini için PSF Tabanlı Bir R Paketi" />
+  <meta name="citation_title" content="psfplus: A New R Package Based on PSF" />
   <meta name="citation_pdf_url" content="psfplus.pdf" />
   <meta name="citation_journal_title" content="The R Journal" />
   <meta name="citation_issn" content="2073-4859" />
   <meta name="citation_firstpage" content="1" />
   <meta name="citation_fulltext_world_readable" content />
-  <meta name="citation_online_date" content="2026/11/05" />
-  <meta name="citation_publication_date" content="2026/11/05" />
+  <meta name="citation_online_date" content="2026/12/08" />
+  <meta name="citation_publication_date" content="2026/12/08" />
   <meta name="citation_author" content="Oğulcan Akca" />
-  <meta name="citation_author_institution" content="Dokuz Eylül Üniversitesi" />
+  <meta name="citation_author_institution" content="Dokuz Eylül University" />
   <!--/radix_placeholder_meta_tags-->
   
   <meta name="citation_reference" content="citation_title=PSF: Introduction to R package for pattern sequence based forecasting algorithm;citation_volume=9;citation_doi=10.32614/RJ-2017-021;citation_author=Neeraj Bokde;citation_author=Gualberto Asencio-Cortés;citation_author=Francisco Martínez-Álvarez;citation_author=Kishore Kulat" />
@@ -152,15 +152,15 @@ margin-left: 2em;
   <meta name="citation_reference" content="citation_title=Big data time series forecasting based on pattern sequence similarity and its application to the electricity demand;citation_volume=540;citation_doi=10.1016/j.ins.2020.06.014;citation_author=R. Pérez-Chacón;citation_author=G. Asencio-Cortés;citation_author=F. Martínez-Álvarez;citation_author=A. Troncoso" />
   <meta name="citation_reference" content="citation_title=Short-term electricity demand forecasting using double seasonal exponential smoothing;citation_volume=54;citation_doi=10.1057/palgrave.jors.2601589;citation_author=James W. Taylor" />
   <meta name="citation_reference" content="citation_title=Automatic time series forecasting: The forecast package for R;citation_volume=27;citation_doi=10.18637/jss.v027.i03;citation_author=Rob J. Hyndman;citation_author=Yeasmin Khandakar" />
-  <meta name="citation_reference" content="citation_title=EPİAŞ Şeffaflık Platformu: Gerçek Zamanlı Tüketim ve Yük Tahmin Planı;citation_author=EPİAŞ Şeffaflık Platformu: Gerçek Zamanlı Tüketim ve Yük Tahmin Planı" />
+  <meta name="citation_reference" content="citation_title=EPİAŞ Transparency Platform: Real Time Consumption and Load Estimation Plan;citation_author=EPİAŞ Transparency Platform: Real Time Consumption and Load Estimation Plan" />
   <meta name="citation_reference" content="citation_title=R: A language and environment for statistical computing;citation_publisher=R Foundation for Statistical Computing;citation_doi=10.32614/R.manuals;citation_author=R: A language and environment for statistical computing" />
-  <meta name="citation_reference" content="citation_title=cluster: &quot;Finding groups in data&quot;: Cluster analysis extended Rousseeuw et al.;citation_author=Martin Maechler;citation_author=Peter Rousseeuw;citation_author=Anja Struyf;citation_author=Mia Hubert" />
-  <meta name="citation_reference" content="citation_title=data.table: Extension of ‘data.frame‘;citation_author=Tyson Barrett;citation_author=Matt Dowle;citation_author=Arun Srinivasan;citation_author=Jan Gorecki;citation_author=Michael Chirico;citation_author=Toby Hocking;citation_author=Benjamin Schwendinger;citation_author=Ivan Krylov" />
-  <meta name="citation_reference" content="citation_title=tsibbledata: Diverse datasets for tsibble;citation_author=Mitchell O’Hara-Wild;citation_author=Rob Hyndman;citation_author=Earo Wang;citation_author=Rakshitha Godahewa" />
+  <meta name="citation_reference" content="citation_title=cluster: Cluster analysis basics and extensions;citation_doi=10.32614/CRAN.package.cluster;citation_author=Martin Maechler;citation_author=Peter Rousseeuw;citation_author=Anja Struyf;citation_author=Mia Hubert;citation_author=Kurt Hornik" />
+  <meta name="citation_reference" content="citation_title=data.table: Extension of “data.frame”;citation_doi=10.32614/CRAN.package.data.table;citation_author=Tyson Barrett;citation_author=Matt Dowle;citation_author=Arun Srinivasan;citation_author=Jan Gorecki;citation_author=Michael Chirico;citation_author=Toby Hocking;citation_author=Benjamin Schwendinger;citation_author=Ivan Krylov" />
+  <meta name="citation_reference" content="citation_title=tsibbledata: Diverse datasets for “tsibble”;citation_doi=10.32614/CRAN.package.tsibbledata;citation_author=Mitchell O’Hara-Wild;citation_author=Rob Hyndman;citation_author=Earo Wang;citation_author=Rakshitha Godahewa" />
   <!--radix_placeholder_rmarkdown_metadata-->
 
   <script type="text/json" id="radix-rmarkdown-metadata">
-  {"type":"list","attributes":{"names":{"type":"character","attributes":{},"value":["title","date","description","draft","author","type","CTV","output","bibliography","journal","slug","pdf_url","creative_commons","packages","csl"]}},"value":[{"type":"character","attributes":{},"value":["psfplus: Elektrik Yükü Tahmini için PSF Tabanlı Bir R Paketi"]},{"type":"character","attributes":{},"value":["2026-11-05"]},{"type":"character","attributes":{},"value":["PSF (Pattern Sequence based Forecasting) algoritması seriyi günlere böler, günleri kümeler ve son günlerin küme dizisini geçmişte arayarak ertesi günü tahmin eder. Algoritmanın R paketi PSF'nin son sürümü 0.5'tir (2022). Bu sürüm seride tek bir eksik değer olduğunda hata veriyor, seri uzunluğu döngünün katı değilse en yeni değerleri atıyor ve bazı veri biçimlerini yanlış okuyor. Bu çalışmada PSF 0.5'in kodundan başlatılan psfplus paketi tanıtılıyor. psfplus bu sorunları düzeltiyor ve üç özellik ekliyor: pencere boyutu son günlerin ortalama hatasına göre seçiliyor, tahminle birlikte tahmin aralığı veriliyor ve sadece tahmin edilen günle aynı tipteki günler (hafta içi, cumartesi, pazar, tatil) kullanılıyor. Tahminleri geçmiş günler üzerinde RMSE, MAPE ve aralıkların kapsama oranıyla ölçen evaluate() fonksiyonu da ekleniyor. Paket Türkiye, Avustralya ve İngiltere elektrik yükü verilerinin son 28 gününde test edildi. Takvim bilgisiyle kurulan psfplus üç veride de PSF 0.5'ten düşük hata verdi. Geçen haftanın aynı gününü tekrar eden naive tahmin İngiltere verisinde psfplus'tan iyi sonuç verdi. Türkiye verisinde naive tahminin MAPE'si psfplus'a yakın, RMSE'si daha düşük. EPİAŞ'ın kendi yük tahmini Türkiye verisinde hepsinden iyi.\n"]},{"type":"logical","attributes":{},"value":[true]},{"type":"list","attributes":{},"value":[{"type":"list","attributes":{"names":{"type":"character","attributes":{},"value":["name","affiliation","address","email"]}},"value":[{"type":"character","attributes":{},"value":["Oğulcan Akca"]},{"type":"character","attributes":{},"value":["Dokuz Eylül Üniversitesi"]},{"type":"character","attributes":{},"value":["Fen Bilimleri Enstitüsü, Veri Bilimi Yüksek Lisans Programı","İzmir, Türkiye"]},{"type":"character","attributes":{},"value":["ogulcan.akca@ogr.deu.edu.tr"]}]}]},{"type":"character","attributes":{},"value":["package"]},{"type":"character","attributes":{},"value":["TimeSeries"]},{"type":"list","attributes":{"names":{"type":"character","attributes":{},"value":["distill::distill_article"]}},"value":[{"type":"list","attributes":{"names":{"type":"character","attributes":{},"value":["self_contained","toc"]}},"value":[{"type":"logical","attributes":{},"value":[true]},{"type":"logical","attributes":{},"value":[false]}]}]},{"type":"character","attributes":{},"value":["RJreferences.bib"]},{"type":"list","attributes":{"names":{"type":"character","attributes":{},"value":["title","issn","firstpage","lastpage"]}},"value":[{"type":"character","attributes":{},"value":["The R Journal"]},{"type":"character","attributes":{},"value":["2073-4859"]},{"type":"double","attributes":{},"value":[1]},{"type":"NULL"}]},{"type":"character","attributes":{},"value":["psfplus"]},{"type":"character","attributes":{},"value":["psfplus.pdf"]},{"type":"character","attributes":{},"value":["CC BY"]},{"type":"list","attributes":{"names":{"type":"character","attributes":{},"value":["cran","bioc"]}},"value":[{"type":"character","attributes":{},"value":["PSF","data.table","cluster"]},{"type":"list","attributes":{},"value":[]}]},{"type":"character","attributes":{},"value":["C:/Users/Hp/AppData/Local/R/win-library/4.6/rjtools/rjournal.csl"]}]}
+  {"type":"list","attributes":{"names":{"type":"character","attributes":{},"value":["title","date","description","draft","author","type","CTV","output","bibliography","journal","slug","pdf_url","creative_commons","packages","csl"]}},"value":[{"type":"character","attributes":{},"value":["psfplus: A New R Package Based on PSF"]},{"type":"character","attributes":{},"value":["2026-12-08"]},{"type":"character","attributes":{},"value":["The PSF (Pattern Sequence based Forecasting) algorithm forecasts the next day from past days that followed the same sequence of day clusters. Its R package PSF 0.5 (2022) has four problems, for example it fails on a single missing value. This work introduces psfplus, which fixes these problems and adds three features and an evaluation function. It chooses the window size by the mean error over the last days, gives prediction intervals and uses only days of the forecasted day's type. The package was tested on the last 28 days of electricity load data from Türkiye, Australia and England and Wales. With calendar information, psfplus outperformed PSF 0.5 on all three datasets. A naive forecast repeating the previous week was close to psfplus on the Turkish data and better on the data from England and Wales. EPİAŞ's own load forecast was the best on the Turkish data.\n"]},{"type":"logical","attributes":{},"value":[true]},{"type":"list","attributes":{},"value":[{"type":"list","attributes":{"names":{"type":"character","attributes":{},"value":["name","affiliation","address","email"]}},"value":[{"type":"character","attributes":{},"value":["Oğulcan Akca"]},{"type":"character","attributes":{},"value":["Dokuz Eylül University"]},{"type":"character","attributes":{},"value":["Graduate School of Natural and Applied Sciences, Data Science Master's Program","İzmir, Türkiye"]},{"type":"character","attributes":{},"value":["ogulcan.akca@ogr.deu.edu.tr"]}]}]},{"type":"character","attributes":{},"value":["package"]},{"type":"character","attributes":{},"value":["TimeSeries"]},{"type":"list","attributes":{"names":{"type":"character","attributes":{},"value":["distill::distill_article"]}},"value":[{"type":"list","attributes":{"names":{"type":"character","attributes":{},"value":["self_contained","toc"]}},"value":[{"type":"logical","attributes":{},"value":[true]},{"type":"logical","attributes":{},"value":[false]}]}]},{"type":"character","attributes":{},"value":["RJreferences.bib"]},{"type":"list","attributes":{"names":{"type":"character","attributes":{},"value":["title","issn","firstpage","lastpage"]}},"value":[{"type":"character","attributes":{},"value":["The R Journal"]},{"type":"character","attributes":{},"value":["2073-4859"]},{"type":"double","attributes":{},"value":[1]},{"type":"NULL"}]},{"type":"character","attributes":{},"value":["psfplus"]},{"type":"character","attributes":{},"value":["psfplus.pdf"]},{"type":"character","attributes":{},"value":["CC BY"]},{"type":"list","attributes":{"names":{"type":"character","attributes":{},"value":["cran","bioc"]}},"value":[{"type":"character","attributes":{},"value":["forecast","PSF","data.table","cluster"]},{"type":"list","attributes":{},"value":[]}]},{"type":"character","attributes":{},"value":["C:/Users/Hp/AppData/Local/R/win-library/4.6/rjtools/rjournal.csl"]}]}
   </script>
   <!--/radix_placeholder_rmarkdown_metadata-->
   
@@ -2575,7 +2575,7 @@ font-size: 20px;
 <!--radix_placeholder_front_matter-->
 
 <script id="distill-front-matter" type="text/json">
-{"title":"psfplus: Elektrik Yükü Tahmini için PSF Tabanlı Bir R Paketi","description":"PSF (Pattern Sequence based Forecasting) algoritması seriyi günlere böler, günleri kümeler ve son günlerin küme dizisini geçmişte arayarak ertesi günü tahmin eder. Algoritmanın R paketi PSF'nin son sürümü 0.5'tir (2022). Bu sürüm seride tek bir eksik değer olduğunda hata veriyor, seri uzunluğu döngünün katı değilse en yeni değerleri atıyor ve bazı veri biçimlerini yanlış okuyor. Bu çalışmada PSF 0.5'in kodundan başlatılan psfplus paketi tanıtılıyor. psfplus bu sorunları düzeltiyor ve üç özellik ekliyor: pencere boyutu son günlerin ortalama hatasına göre seçiliyor, tahminle birlikte tahmin aralığı veriliyor ve sadece tahmin edilen günle aynı tipteki günler (hafta içi, cumartesi, pazar, tatil) kullanılıyor. Tahminleri geçmiş günler üzerinde RMSE, MAPE ve aralıkların kapsama oranıyla ölçen evaluate() fonksiyonu da ekleniyor. Paket Türkiye, Avustralya ve İngiltere elektrik yükü verilerinin son 28 gününde test edildi. Takvim bilgisiyle kurulan psfplus üç veride de PSF 0.5'ten düşük hata verdi. Geçen haftanın aynı gününü tekrar eden naive tahmin İngiltere verisinde psfplus'tan iyi sonuç verdi. Türkiye verisinde naive tahminin MAPE'si psfplus'a yakın, RMSE'si daha düşük. EPİAŞ'ın kendi yük tahmini Türkiye verisinde hepsinden iyi.","authors":[{"author":"Oğulcan Akca","authorURL":"#","affiliation":"Dokuz Eylül Üniversitesi","affiliationURL":"#","orcidID":""}],"publishedDate":"2026-11-05T00:00:00.000+03:00","citationText":"Akca, 2026"}
+{"title":"psfplus: A New R Package Based on PSF","description":"The PSF (Pattern Sequence based Forecasting) algorithm forecasts the next day from past days that followed the same sequence of day clusters. Its R package PSF 0.5 (2022) has four problems, for example it fails on a single missing value. This work introduces psfplus, which fixes these problems and adds three features and an evaluation function. It chooses the window size by the mean error over the last days, gives prediction intervals and uses only days of the forecasted day's type. The package was tested on the last 28 days of electricity load data from Türkiye, Australia and England and Wales. With calendar information, psfplus outperformed PSF 0.5 on all three datasets. A naive forecast repeating the previous week was close to psfplus on the Turkish data and better on the data from England and Wales. EPİAŞ's own load forecast was the best on the Turkish data.","authors":[{"author":"Oğulcan Akca","authorURL":"#","affiliation":"Dokuz Eylül University","affiliationURL":"#","orcidID":""}],"publishedDate":"2026-12-08T00:00:00.000+03:00","citationText":"Akca, 2026"}
 </script>
 
 <!--/radix_placeholder_front_matter-->
@@ -2585,38 +2585,41 @@ font-size: 20px;
 <!--/radix_placeholder_site_before_body-->
 
 <div class="d-title">
-<h1>psfplus: Elektrik Yükü Tahmini için PSF Tabanlı Bir R Paketi</h1>
+<h1>psfplus: A New R Package Based on PSF</h1>
 
 <!--radix_placeholder_categories-->
 <!--/radix_placeholder_categories-->
-<p><p>PSF (Pattern Sequence based Forecasting) algoritması seriyi günlere böler, günleri kümeler ve son günlerin küme dizisini geçmişte arayarak ertesi günü tahmin eder. Algoritmanın R paketi PSF’nin son sürümü 0.5’tir (2022). Bu sürüm seride tek bir eksik değer olduğunda hata veriyor, seri uzunluğu döngünün katı değilse en yeni değerleri atıyor ve bazı veri biçimlerini yanlış okuyor. Bu çalışmada PSF 0.5’in kodundan başlatılan psfplus paketi tanıtılıyor. psfplus bu sorunları düzeltiyor ve üç özellik ekliyor: pencere boyutu son günlerin ortalama hatasına göre seçiliyor, tahminle birlikte tahmin aralığı veriliyor ve sadece tahmin edilen günle aynı tipteki günler (hafta içi, cumartesi, pazar, tatil) kullanılıyor. Tahminleri geçmiş günler üzerinde RMSE, MAPE ve aralıkların kapsama oranıyla ölçen evaluate() fonksiyonu da ekleniyor. Paket Türkiye, Avustralya ve İngiltere elektrik yükü verilerinin son 28 gününde test edildi. Takvim bilgisiyle kurulan psfplus üç veride de PSF 0.5’ten düşük hata verdi. Geçen haftanın aynı gününü tekrar eden naive tahmin İngiltere verisinde psfplus’tan iyi sonuç verdi. Türkiye verisinde naive tahminin MAPE’si psfplus’a yakın, RMSE’si daha düşük. EPİAŞ’ın kendi yük tahmini Türkiye verisinde hepsinden iyi.</p></p>
+<p><p>The PSF (Pattern Sequence based Forecasting) algorithm forecasts the next day from past days that followed the same sequence of day clusters. Its R package PSF 0.5 (2022) has four problems, for example it fails on a single missing value. This work introduces psfplus, which fixes these problems and adds three features and an evaluation function. It chooses the window size by the mean error over the last days, gives prediction intervals and uses only days of the forecasted day’s type. The package was tested on the last 28 days of electricity load data from Türkiye, Australia and England and Wales. With calendar information, psfplus outperformed PSF 0.5 on all three datasets. A naive forecast repeating the previous week was close to psfplus on the Turkish data and better on the data from England and Wales. EPİAŞ’s own load forecast was the best on the Turkish data.</p></p>
 </div>
 
 <div class="d-byline">
-  Oğulcan Akca  (Dokuz Eylül Üniversitesi)
+  Oğulcan Akca  (Dokuz Eylül University)
   
-<br />2026-11-05
+<br />2026-12-08
 </div>
 
 <div class="d-article">
-<h2 data-number="1" id="giriş"><span class="header-section-number">1</span> Giriş</h2>
-<p>Elektrik yükü tahmini üretim planlaması ve elektrik piyasası için gereklidir. Saatlik yük serilerinde günlük ve haftalık tekrar vardır ve benzer günlerin yük eğrileri de benzerdir. PSF (Pattern Sequence based Forecasting) algoritması bu benzerliği kullanır. Algoritma önce elektrik fiyatı tahmini için önerildi <span class="citation" data-cites="martinez2008lbf">(<a href="#ref-martinez2008lbf" role="doc-biblioref">Martínez-Álvarez et al. 2008</a>)</span>, sonra enerji serileri için genel bir tahmin yöntemine dönüştürüldü <span class="citation" data-cites="martinez2011energy">(<a href="#ref-martinez2011energy" role="doc-biblioref">Martínez-Álvarez et al. 2011</a>)</span>. Elektrik talebi tahmininde yapay sinir ağlarıyla birlikte <span class="citation" data-cites="koprinska2013">(<a href="#ref-koprinska2013" role="doc-biblioref">Koprinska et al. 2013</a>)</span> ve büyük veri ortamında <span class="citation" data-cites="perezchacon2020">(<a href="#ref-perezchacon2020" role="doc-biblioref">Pérez-Chacón et al. 2020</a>)</span> da kullanıldı.</p>
-<p>Algoritmanın R <span class="citation" data-cites="R-base">(<a href="#ref-R-base" role="doc-biblioref">R Core Team 2026</a>)</span> paketi <a href="https://cran.r-project.org/package=PSF">PSF</a>’dir <span class="citation" data-cites="bokde2017psf">(<a href="#ref-bokde2017psf" role="doc-biblioref">Bokde et al. 2017</a>)</span>. CRAN’daki son sürümü 0.5’tir (2022). Bu sürüm farklı girdilerle çalıştırıldı ve dört sorun görüldü (Tablo <a href="#tab:sorunlar">2</a>). Pakette tahminleri değerlendiren bir fonksiyon da yok.</p>
-<p>Bu çalışmada PSF 0.5’in kodundan başlatılan <a href="#">psfplus</a> paketi tanıtılıyor. psfplus bu sorunları düzeltiyor ve PSF’ye üç özellik ekliyor. Pencere boyutu tek gün yerine son günlerin ortalama hatasına göre seçiliyor, tahminle birlikte tahmin aralığı veriliyor ve eşleşen günlerden sadece tahmin edilen günle aynı tipte (hafta içi, cumartesi, pazar, tatil) olanlar kullanılıyor. Tahminleri ölçen <code>evaluate()</code> fonksiyonu da ekleniyor. Paket Türkiye <span class="citation" data-cites="epias">(<a href="#ref-epias" role="doc-biblioref">Enerji Piyasaları İşletme A.Ş. 2026</a>)</span>, Avustralya <span class="citation" data-cites="R-tsibbledata">(<a href="#ref-R-tsibbledata" role="doc-biblioref">O’Hara-Wild et al. 2022</a>)</span> ile İngiltere ve Galler <span class="citation" data-cites="taylor2003">(<a href="#ref-taylor2003" role="doc-biblioref">Taylor 2003</a>)</span> elektrik yükü verileriyle test edildi.</p>
-<h2 data-number="2" id="psf-algoritması"><span class="header-section-number">2</span> PSF algoritması</h2>
-<p>PSF ertesi günü beş adımda tahmin eder <span class="citation" data-cites="bokde2017psf">(<a href="#ref-bokde2017psf" role="doc-biblioref">Bokde et al. 2017</a>)</span>:</p>
+<h2 data-number="1" id="introduction"><span class="header-section-number">1</span> Introduction</h2>
+<p>Electricity load forecasting is needed for generation planning and for the electricity market. Since electricity can hardly be stored, generation has to meet consumption at every moment, so the hourly load of the next day is forecast in advance. In Türkiye, EPİAŞ, which operates the electricity market, also publishes its forecast of the hourly load of the next day as the Load Estimation Plan <span class="citation" data-cites="epias">(<a href="#ref-epias" role="doc-biblioref">Enerji Piyasaları İşletme A.Ş. 2026</a>)</span>. Hourly load series repeat daily and weekly. <span class="citation" data-cites="taylor2003">Taylor (<a href="#ref-taylor2003" role="doc-biblioref">2003</a>)</span> proposed an exponential smoothing method that models both repetitions together, and this method is available in R in the <a href="https://cran.r-project.org/package=forecast">forecast</a> package <span class="citation" data-cites="hyndman2008forecast">(<a href="#ref-hyndman2008forecast" role="doc-biblioref">Hyndman and Khandakar 2008</a>)</span>.</p>
+<p>Similar days also have similar load curves. The PSF (Pattern Sequence based Forecasting) algorithm uses this similarity. Since the forecast is the mean of the days that followed similar days in the past, it can also be seen which days it is based on. It was first proposed for electricity price forecasting <span class="citation" data-cites="martinez2008lbf">(<a href="#ref-martinez2008lbf" role="doc-biblioref">Martínez-Álvarez et al. 2008</a>)</span> and later turned into a general forecasting method for energy series <span class="citation" data-cites="martinez2011energy">(<a href="#ref-martinez2011energy" role="doc-biblioref">Martínez-Álvarez et al. 2011</a>)</span>. It has also been used for electricity demand forecasting together with neural networks <span class="citation" data-cites="koprinska2013">(<a href="#ref-koprinska2013" role="doc-biblioref">Koprinska et al. 2013</a>)</span> and in a big data setting <span class="citation" data-cites="perezchacon2020">(<a href="#ref-perezchacon2020" role="doc-biblioref">Pérez-Chacón et al. 2020</a>)</span>.</p>
+<p>The R <span class="citation" data-cites="R-base">(<a href="#ref-R-base" role="doc-biblioref">R Core Team 2026</a>)</span> package of the algorithm is <a href="https://cran.r-project.org/package=PSF">PSF</a> <span class="citation" data-cites="bokde2017psf">(<a href="#ref-bokde2017psf" role="doc-biblioref">Bokde et al. 2017</a>)</span>. Its latest version on CRAN is 0.5 (2022). This version was run with different inputs and four problems were found (Table <a href="#tab:problems">2</a>). The package gives only point forecasts and does not show how uncertain a forecast is. Since it matches days only by their load curves, it does not use weekends and holidays either. The package also has no function to evaluate forecasts.</p>
+<p>This work introduces the <a href="#">psfplus</a> package, which was started from the code of PSF 0.5. psfplus fixes these problems and adds three features to PSF. The window size is chosen by the mean error over the last days instead of a single day, forecasts come with prediction intervals, and among the matched days only those of the same type as the forecasted day (weekday, Saturday, Sunday, holiday) are used. The <code>evaluate()</code> function, which measures forecasts, is also added. The package was tested on electricity load data from Türkiye <span class="citation" data-cites="epias">(<a href="#ref-epias" role="doc-biblioref">Enerji Piyasaları İşletme A.Ş. 2026</a>)</span>, Australia <span class="citation" data-cites="R-tsibbledata">(<a href="#ref-R-tsibbledata" role="doc-biblioref">O’Hara-Wild et al. 2022</a>)</span> and England and Wales <span class="citation" data-cites="taylor2003">(<a href="#ref-taylor2003" role="doc-biblioref">Taylor 2003</a>)</span>.</p>
+<p>The second section describes the PSF algorithm step by step. The third section introduces the psfplus package, how the problems of PSF 0.5 were fixed and the added features. In the fourth section, the package is compared on three electricity load datasets with PSF 0.5, with a naive forecast that repeats the same day of the previous week and with the Load Estimation Plan of EPİAŞ. The last section summarizes the results.</p>
+<h2 data-number="2" id="the-psf-algorithm"><span class="header-section-number">2</span> The PSF algorithm</h2>
+<p>PSF forecasts the next day in five steps <span class="citation" data-cites="bokde2017psf">(<a href="#ref-bokde2017psf" role="doc-biblioref">Bokde et al. 2017</a>)</span>:</p>
 <ol type="1">
-<li>Seri en küçük ve en büyük değerine göre 0 ile 1 arasına ölçeklenir.</li>
-<li>Seri <code>cycle</code> uzunluğunda satırlara bölünür. Saatlik veride <code>cycle = 24</code> olduğu için her satır bir gündür.</li>
-<li>Günler k-means ile <span class="math inline">\(K\)</span> kümeye ayrılır ve her gün bir küme etiketi alır. <span class="math inline">\(K\)</span>, ortalama silhouette değerini en büyük yapan değerdir.</li>
-<li>Son <span class="math inline">\(W\)</span> günün etiket dizisi geçmişte aranır. Örneğin son üç günün etiketleri A, A, B ise geçmişte A, A, B dizisinin geçtiği yerler bulunur. Dizi hiç bulunamazsa <span class="math inline">\(W\)</span> bir azaltılıp tekrar aranır.</li>
-<li>Bulunan her diziden hemen sonra gelen günün değerleri alınır. Bu günlerin ortalaması tahmindir.</li>
+<li>The series is scaled to the range from 0 to 1 by <span class="math inline">\(x&#39; = (x - x_{\min}) / (x_{\max} - x_{\min})\)</span>, where <span class="math inline">\(x_{\min}\)</span> and <span class="math inline">\(x_{\max}\)</span> are its minimum and maximum.</li>
+<li>The series is split into rows of length <code>cycle</code>. For hourly data <code>cycle = 24</code>, so each row is a day.</li>
+<li>The days are grouped into <span class="math inline">\(K\)</span> clusters with k-means and each day gets a cluster label, that is a letter. <span class="math inline">\(K\)</span> is the value between 2 and 10 that maximizes the mean silhouette. The silhouette measures how much closer a day is to the days of its own cluster than to the days of the other clusters, and values closer to 1 mean better separated clusters.</li>
+<li>The letter sequence of the last <span class="math inline">\(W\)</span> days is searched in the past. <span class="math inline">\(W\)</span> is the window size, that is the number of days looked back. If the sequence is not found at all, <span class="math inline">\(W\)</span> is reduced by one and the search is repeated. If <span class="math inline">\(W\)</span> reaches zero, the last day is used as the forecast and a warning is given.</li>
+<li>The day right after each found sequence is called a neighbor. The mean of the neighbors at each hour is converted back to the original scale by <span class="math inline">\(\hat{x} = \hat{x}&#39;(x_{\max} - x_{\min}) + x_{\min}\)</span>. This value is the forecast.</li>
 </ol>
-<p><span class="math inline">\(W\)</span>, serinin son gününü en küçük hatayla tahmin eden değer olarak seçilir. PSF 0.5 veri işlemleri için <a href="https://cran.r-project.org/package=data.table">data.table</a> <span class="citation" data-cites="R-data.table">(<a href="#ref-R-data.table" role="doc-biblioref">Barrett et al. 2026</a>)</span>, silhouette hesabı için <a href="https://cran.r-project.org/package=cluster">cluster</a> <span class="citation" data-cites="R-cluster">(<a href="#ref-R-cluster" role="doc-biblioref">Maechler et al. 2026</a>)</span> paketini kullanır.</p>
-<h2 data-number="3" id="psfplus-paketi"><span class="header-section-number">3</span> psfplus paketi</h2>
-<p><a href="#">psfplus</a>, PSF 0.5’in kodundan başlatıldı. İki paket de GPL lisanslıdır. PSF’nin yazarları psfplus’ın DESCRIPTION dosyasında telif hakkı sahibi (<code>cph</code>) olarak yazılıdır. Fonksiyon adları PSF ile aynıdır: <code>psf()</code> modeli kurar, <code>predict()</code> tahmin yapar, <code>plot()</code> seriyi ve tahmini çizer. Yeni argümanlar ve fonksiyonlar Tablo <a href="#tab:yeni">1</a>’de.</p>
+<p>For example, let the letters of 14 days be A A B B A A A B B A A C A A and let <span class="math inline">\(W = 2\)</span>. The sequence of the last two days, A A, occurred on days 1 and 2, 5 and 6, 6 and 7, and 10 and 11. The days after these sequences, days 3, 7, 8 and 12, are the neighbors, and their letters are B, A, B and C. The forecast of the next day is the mean of these four days at each hour.</p>
+<p>In PSF 0.5, <span class="math inline">\(W\)</span> is chosen by trying the values from 1 to 10. With each value, the last day of the series is forecast from the days before it, and the <span class="math inline">\(W\)</span> with the smallest mean absolute error on this day is taken. To forecast more than one day ahead, the forecast of each day is appended to the series, the clustering is repeated and the next day is forecast with the same steps. PSF 0.5 runs k-means with a single start, that is, the initial centers are chosen randomly only once. It uses the <a href="https://cran.r-project.org/package=data.table">data.table</a> package <span class="citation" data-cites="R-data.table">(<a href="#ref-R-data.table" role="doc-biblioref">Barrett et al. 2026</a>)</span> for data operations and the <a href="https://cran.r-project.org/package=cluster">cluster</a> package <span class="citation" data-cites="R-cluster">(<a href="#ref-R-cluster" role="doc-biblioref">Maechler et al. 2026</a>)</span> for the silhouette.</p>
+<h2 data-number="3" id="the-psfplus-package"><span class="header-section-number">3</span> The psfplus package</h2>
+<p><a href="#">psfplus</a> was started from the code of PSF 0.5. Both packages are licensed under the GPL. The authors of PSF are listed as copyright holders (<code>cph</code>) in the DESCRIPTION file of psfplus. The function names are the same as in PSF: <code>psf()</code> fits the model, <code>predict()</code> makes forecasts and <code>plot()</code> draws the series and the forecast. The class of the model, however, is <code>psfplus</code> instead of <code>psf</code> as in PSF. Since R chooses the <code>predict()</code> and <code>plot()</code> function to run by the class of the model, each model uses the functions of its own package even when both packages are loaded in the same session. When both packages are attached, <code>psf()</code> is the function of the package attached last, and the package is chosen by writing <code>psfplus::psf()</code> or <code>PSF::psf()</code>. The new arguments and functions are listed in Table <a href="#tab:new">1</a>.</p>
 <table>
-<caption><span id="tab:yeni">Tablo 1: </span> psfplus’taki yeni argümanlar ve fonksiyonlar.</caption>
+<caption><span id="tab:new">Table 1: </span> New arguments and functions in psfplus.</caption>
 <colgroup>
 <col style="width: 19%" />
 <col style="width: 54%" />
@@ -2624,48 +2627,48 @@ font-size: 20px;
 </colgroup>
 <thead>
 <tr class="header">
-<th style="text-align: left;">Özellik</th>
-<th style="text-align: left;">Argüman ya da fonksiyon</th>
-<th style="text-align: left;">Varsayılan</th>
+<th style="text-align: left;">Feature</th>
+<th style="text-align: left;">Argument or function</th>
+<th style="text-align: left;">Default</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;">Eksik değer</td>
+<td style="text-align: left;">Missing values</td>
 <td style="text-align: left;"><code>psf(na_action = )</code></td>
 <td style="text-align: left;"><code>&quot;drop&quot;</code></td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">Tablodaki seri sütunu</td>
+<td style="text-align: left;">Series column of a table</td>
 <td style="text-align: left;"><code>psf(value_col = )</code></td>
-<td style="text-align: left;">Son sayısal sütun</td>
+<td style="text-align: left;">Last numeric column</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><span class="math inline">\(W\)</span> seçimi</td>
+<td style="text-align: left;">Choice of <span class="math inline">\(W\)</span></td>
 <td style="text-align: left;"><code>psf(w_test_days = )</code></td>
 <td style="text-align: left;">28</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">Tahmin aralığı</td>
+<td style="text-align: left;">Prediction intervals</td>
 <td style="text-align: left;"><code>predict(level = , min_neighbors = )</code></td>
-<td style="text-align: left;">Aralık yok, 5</td>
+<td style="text-align: left;">No intervals, 5</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">Takvim bilgisi</td>
+<td style="text-align: left;">Calendar information</td>
 <td style="text-align: left;"><code>psf(dates = , holidays = )</code>, <code>day_type()</code>, <code>tr_holidays</code></td>
-<td style="text-align: left;">Takvim yok</td>
+<td style="text-align: left;">No calendar</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">Değerlendirme</td>
+<td style="text-align: left;">Evaluation</td>
 <td style="text-align: left;"><code>evaluate(test_days = , naive_lag = )</code></td>
 <td style="text-align: left;">28, 7</td>
 </tr>
 </tbody>
 </table>
-<h3 data-number="3.1" id="psf-0.5teki-sorunlar-ve-çözümleri"><span class="header-section-number">3.1</span> PSF 0.5’teki sorunlar ve çözümleri</h3>
-<p>Tablo <a href="#tab:sorunlar">2</a>’deki her satır, iki paketin aynı girdiyle çalıştırılmasının sonucudur. Bu sonuçları üreten script paketin <code>karsilastirma/onceki_sonraki.R</code> dosyasındadır.</p>
+<h3 data-number="3.1" id="problems-in-psf-0.5-and-their-fixes"><span class="header-section-number">3.1</span> Problems in PSF 0.5 and their fixes</h3>
+<p>Each row of Table <a href="#tab:problems">2</a> is the result of running both packages with the same input. The script that produces these results is in the file <code>karsilastirma/onceki_sonraki.R</code> of the package.</p>
 <table>
-<caption><span id="tab:sorunlar">Tablo 2: </span> Aynı girdiyle PSF 0.5 ve psfplus.</caption>
+<caption><span id="tab:problems">Table 2: </span> PSF 0.5 and psfplus with the same input.</caption>
 <colgroup>
 <col style="width: 28%" />
 <col style="width: 36%" />
@@ -2673,41 +2676,41 @@ font-size: 20px;
 </colgroup>
 <thead>
 <tr class="header">
-<th style="text-align: left;">Girdi</th>
+<th style="text-align: left;">Input</th>
 <th style="text-align: left;">PSF 0.5</th>
 <th style="text-align: left;">psfplus</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;"><code>nottem</code>, 5. değer <code>NA</code></td>
-<td style="text-align: left;">Hata veriyor: “more cluster centers than distinct data points”</td>
-<td style="text-align: left;">Model kuruluyor. Eksik değerli döngü çıkarılıyor (<code>na_action = &quot;drop&quot;</code>) ya da eksik değer komşu değerlerden dolduruluyor (<code>&quot;interpolate&quot;</code>). Uyarı veriliyor</td>
+<td style="text-align: left;"><code>nottem</code>, 5th value <code>NA</code></td>
+<td style="text-align: left;">Fails: “more cluster centers than distinct data points”</td>
+<td style="text-align: left;">The model is fitted. The cycle with the missing value is dropped (<code>na_action = &quot;drop&quot;</code>) or the missing value is filled from the neighboring values (<code>&quot;interpolate&quot;</code>). A warning is given</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">30 değer, <code>cycle = 12</code> (uzunluk 12’nin katı değil)</td>
-<td style="text-align: left;">Son 6 değer atılıyor. Bunlar tahmin edilecek güne en yakın değerler</td>
-<td style="text-align: left;">İlk 6 değer, yani en eski değerler atılıyor</td>
+<td style="text-align: left;">30 values, <code>cycle = 12</code> (length not a multiple of 12)</td>
+<td style="text-align: left;">The last 6 values are dropped. These are the values closest to the forecasted day</td>
+<td style="text-align: left;">The first 6 values, that is the oldest values, are dropped</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">İki sütunlu tablo (<code>saat</code>, <code>tuketim</code>), <code>cycle = 12</code></td>
-<td style="text-align: left;">İki sütun alt alta tek seri yapılıyor. 2 yerine 4 döngü oluşuyor, uyarı yok</td>
-<td style="text-align: left;"><code>value_col</code> ile seçilen sütun kullanılıyor. Seçilmezse son sayısal sütun alınıyor ve uyarı veriliyor</td>
+<td style="text-align: left;">Table with two columns, <code>saat</code> (hour) and <code>tuketim</code> (consumption), <code>cycle = 12</code></td>
+<td style="text-align: left;">The two columns are stacked into one series. 4 cycles are formed instead of 2, without a warning</td>
+<td style="text-align: left;">The column chosen with <code>value_col</code> is used. Otherwise the last numeric column is used and a warning is given</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">Frekansı 12 olan <code>ts</code> nesnesi, <code>cycle = 24</code></td>
-<td style="text-align: left;"><code>cycle</code> 12 alınıyor, kullanıcının verdiği 24 yok sayılıyor</td>
-<td style="text-align: left;"><code>cycle</code> 24 alınıyor</td>
+<td style="text-align: left;"><code>ts</code> object with frequency 12, <code>cycle = 24</code></td>
+<td style="text-align: left;"><code>cycle</code> is taken as 12, the value 24 given by the user is ignored</td>
+<td style="text-align: left;"><code>cycle</code> is taken as 24</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">Tahminleri geçmiş günlerde ölçmek</td>
-<td style="text-align: left;">Fonksiyon yok</td>
+<td style="text-align: left;">Measuring forecasts on past days</td>
+<td style="text-align: left;">No function</td>
 <td style="text-align: left;"><code>evaluate()</code></td>
 </tr>
 </tbody>
 </table>
-<h3 data-number="3.2" id="kullanım"><span class="header-section-number">3.2</span> Kullanım</h3>
-<p>Örnekler, PSF makalesindeki gibi <code>nottem</code> serisiyle yapıldı. Seri, Nottingham’ın 1920 ile 1939 arasındaki aylık ortalama sıcaklıklarıdır (°F). Seri aylık olduğu için <code>cycle = 12</code>, yani bir döngü bir yıldır. <code>psf()</code> <span class="math inline">\(K\)</span> ve <span class="math inline">\(W\)</span> değerlerini kendisi seçer.</p>
+<h3 data-number="3.2" id="usage"><span class="header-section-number">3.2</span> Usage</h3>
+<p>As in the PSF article, the examples use the <code>nottem</code> series. The series contains the monthly mean temperatures (°F) in Nottingham from 1920 to 1939. Since the series is monthly, <code>cycle = 12</code>, that is one cycle is one year. <code>psf()</code> chooses <span class="math inline">\(K\)</span> and <span class="math inline">\(W\)</span> by itself.</p>
 <div class="layout-chunk" data-layout="l-body">
 <div class="sourceCode">
 <pre class="sourceCode r"><code class="sourceCode r"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu">psf</span><span class="op">(</span><span class="va">nottem</span><span class="op">)</span></span>
@@ -2720,7 +2723,7 @@ font-size: 20px;
 </div>
 <pre><code> [1] 39.1 38.7 42.7 46.7 52.7 58.0 62.3 60.7 57.3 49.6 43.4 40.1</code></pre>
 </div>
-<p>Seride eksik değer varsa model yine kurulur. Kaç değerin hangi döngüde eksik olduğu uyarıyla bildirilir ve o döngü çıkarılır.</p>
+<p>If the series has missing values, the model is still fitted. A warning reports how many values are missing in which cycles, and those cycles are dropped.</p>
 <div class="layout-chunk" data-layout="l-body">
 <div class="sourceCode">
 <pre class="sourceCode r"><code class="sourceCode r"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="va">nottem</span><span class="op">)</span></span>
@@ -2729,8 +2732,8 @@ font-size: 20px;
 </div>
 <pre><code>Warning: 1 missing values in 1 cycles (1). These cycles were dropped.</code></pre>
 </div>
-<h3 data-number="3.3" id="pencere-boyutunun-seçimi"><span class="header-section-number">3.3</span> Pencere boyutunun seçimi</h3>
-<p>PSF 0.5, <span class="math inline">\(W\)</span>’yi sadece serinin son gününe bakarak seçiyor. Tek bir gün şansa bağlı olduğu için bu <span class="math inline">\(W\)</span> genel olarak iyi olmayabilir. psfplus’ta her aday <span class="math inline">\(W\)</span> ile son <code>w_test_days</code> gün (varsayılan 28) tek tek, o güne kadarki veriyle tahmin edilir. Ortalama mutlak hatası en küçük olan <span class="math inline">\(W\)</span> seçilir. Bir test günü için kümeleme <span class="math inline">\(W\)</span>’ye bağlı olmadığından her test gününde kümeleme bir kez yapılır. Test günü sayısı serinin yarısını geçmez. <code>w_test_days = 1</code> PSF 0.5’in seçimini verir. Her <span class="math inline">\(W\)</span>’nin hatası modelde saklanır:</p>
+<h3 data-number="3.3" id="choice-of-the-window-size"><span class="header-section-number">3.3</span> Choice of the window size</h3>
+<p>PSF 0.5 chooses <span class="math inline">\(W\)</span> by looking only at the last day of the series. A single day depends on chance, so this <span class="math inline">\(W\)</span> may not be good in general. In psfplus, the last <code>w_test_days</code> days (28 by default) are forecasted one by one with every candidate <span class="math inline">\(W\)</span>, each from the data up to that day. The <span class="math inline">\(W\)</span> with the smallest mean absolute error is chosen. The clustering for a test day does not depend on <span class="math inline">\(W\)</span>, so it is done once for each test day. The number of test days is at most half of the series. <code>w_test_days = 1</code> gives the choice of PSF 0.5. The error of each <span class="math inline">\(W\)</span> is stored in the model:</p>
 <div class="layout-chunk" data-layout="l-body">
 <div class="sourceCode">
 <pre class="sourceCode r"><code class="sourceCode r"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">w_errors</span>, <span class="fl">3</span><span class="op">)</span></span></code></pre>
@@ -2746,9 +2749,9 @@ font-size: 20px;
 8 8 2.219
 9 9 2.219</code></pre>
 </div>
-<p><code>nottem</code>’de son 10 yıl test edildi ve en küçük hata <span class="math inline">\(W\)</span> = 1 ile elde edildi.</p>
-<h3 data-number="3.4" id="tahmin-aralığı"><span class="header-section-number">3.4</span> Tahmin aralığı</h3>
-<p>PSF 0.5 tek bir sayı veriyor. psfplus’ta <code>predict()</code> fonksiyonuna <code>level</code> argümanı verilince her tahmin için bir aralık da hesaplanır. Aralık, ortalaması tahmin olan komşu günlerden gelir. Her saat için komşuların 0,10 ve 0,90 kantilleri yüzde 80’lik, 0,025 ve 0,975 kantilleri yüzde 95’lik aralığı verir. Komşu sayısı 5’ten azsa (<code>min_neighbors</code>) kantiller güvenilir olmaz. O zaman aralık, <span class="math inline">\(W\)</span> seçiminde hesaplanan son günlerin hatalarının kantilleri tahmine eklenerek bulunur. Birden fazla döngü ileriyi tahmin ederken sonraki döngülerin aralıkları önceki tahminlerin belirsizliğini içermez, bu yüzden gerçekte olması gerekenden dardır.</p>
+<p>For <code>nottem</code> the last 10 years were tested and the smallest error was obtained with <span class="math inline">\(W\)</span> = 1.</p>
+<h3 data-number="3.4" id="prediction-intervals"><span class="header-section-number">3.4</span> Prediction intervals</h3>
+<p>PSF 0.5 gives a single number. In psfplus, when the <code>level</code> argument is given to <code>predict()</code>, an interval is also computed for each forecast. The interval comes from the neighbors, that is the days whose mean is the forecast. For each hour, the 0.10 and 0.90 quantiles of the neighbors give the 80% interval, and the 0.025 and 0.975 quantiles give the 95% interval. With fewer than 5 neighbors (<code>min_neighbors</code>) the quantiles are not reliable. In that case the interval is obtained by adding to the forecast the quantiles of the errors of the last days, which were computed during the choice of <span class="math inline">\(W\)</span>. When more than one cycle ahead is forecasted, the intervals of the later cycles do not include the uncertainty of the earlier forecasts, so they are narrower than they should be.</p>
 <div class="layout-chunk" data-layout="l-body">
 <div class="sourceCode">
 <pre class="sourceCode r"><code class="sourceCode r"><span><span class="va">pr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html">predict</a></span><span class="op">(</span><span class="va">p</span>, n.ahead <span class="op">=</span> <span class="fl">12</span>, level <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">80</span>, <span class="fl">95</span><span class="op">)</span><span class="op">)</span></span>
@@ -2769,25 +2772,25 @@ font-size: 20px;
 12     40.1     35.9     43.5     35.4     45.2</code></pre>
 </div>
 <div class="layout-chunk" data-layout="l-body">
-<div class="figure"><span style="display:block;" id="fig:aralikciz"></span>
-<img role="img" aria-label="nottem serisinin son beş yılı ve sonraki 12 ayın tahmini (mavi). Koyu gri bant yüzde 80, açık gri bant yüzde 95 tahmin aralığı." src="data:image/png;base64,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" alt="nottem serisinin son beş yılı ve sonraki 12 ayın tahmini (mavi). Koyu gri bant yüzde 80, açık gri bant yüzde 95 tahmin aralığı." width="100%" />
+<div class="figure"><span style="display:block;" id="fig:intervalplot"></span>
+<img role="img" aria-label="The last five years of the nottem series and the forecast of the next 12 months (blue). The dark gray band is the 80\% and the light gray band the 95\% prediction interval." src="data:image/png;base64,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" alt="The last five years of the nottem series and the forecast of the next 12 months (blue). The dark gray band is the 80\% and the light gray band the 95\% prediction interval." width="100%" />
 <p class="caption">
-Şekil 1: nottem serisinin son beş yılı ve sonraki 12 ayın tahmini (mavi). Koyu gri bant yüzde 80, açık gri bant yüzde 95 tahmin aralığı.
+Figure 1: The last five years of the nottem series and the forecast of the next 12 months (blue). The dark gray band is the 80% and the light gray band the 95% prediction interval.
 </p>
 </div>
 </div>
-<h3 data-number="3.5" id="takvim-bilgisi"><span class="header-section-number">3.5</span> Takvim bilgisi</h3>
-<p>Hafta sonları ve tatillerde elektrik tüketimi hafta içinden düşüktür. PSF günleri sadece yük eğrilerine göre kümeler ve takvimi bilmez. Bu yüzden bir pazartesi tahmin edilirken geçmişteki pazar ya da bayram günleri de ortalamaya girebilir. psfplus’ta <code>day_type()</code> her günü dört tipten birine ayırır: hafta içi, cumartesi, pazar ve tatil. <code>psf()</code> fonksiyonuna her değerin tarihi (<code>dates</code>) ve tatil günleri (<code>holidays</code>) verilirse, ortalamaya sadece tahmin edilen günle aynı tipteki komşular girer. Aynı tipte komşu yoksa bütün komşular kullanılır. Aynı kural <span class="math inline">\(W\)</span> seçiminde ve <code>evaluate()</code> içinde de uygulanır.</p>
-<p>Türkiye’nin 2016 ile 2026 arasındaki resmî tatilleri ve dini bayramları pakette <code>tr_holidays</code> verisi olarak var. Arifeler öğleden sonra tatil olduğu için <code>half_day</code> sütunuyla ayrıca işaretli.</p>
+<h3 data-number="3.5" id="calendar-information"><span class="header-section-number">3.5</span> Calendar information</h3>
+<p>Electricity consumption is lower on weekends and holidays than on weekdays. PSF clusters the days only by their load curves and does not know the calendar. So when a Monday is forecasted, past Sundays or holidays can also enter the mean. In psfplus, <code>day_type()</code> assigns each day one of four types: weekday, Saturday, Sunday and holiday. If the date of each value (<code>dates</code>) and the holidays (<code>holidays</code>) are given to <code>psf()</code>, only the neighbors of the same type as the forecasted day enter the mean. If there is no neighbor of that type, all neighbors are used. The same rule is applied in the choice of <span class="math inline">\(W\)</span> and inside <code>evaluate()</code>.</p>
+<p>The official holidays and religious festivals of Türkiye from 2016 to 2026 are included in the package as the <code>tr_holidays</code> data. The eves of the religious festivals are holidays in the afternoon, so they are also marked with the <code>half_day</code> column.</p>
 <div class="layout-chunk" data-layout="l-body">
 <div class="sourceCode">
-<pre class="sourceCode r"><code class="sourceCode r"><span><span class="va">gunler</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html">as.Date</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">&quot;2026-10-23&quot;</span>, <span class="st">&quot;2026-10-24&quot;</span>, <span class="st">&quot;2026-10-25&quot;</span>, <span class="st">&quot;2026-10-29&quot;</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu">day_type</span><span class="op">(</span><span class="va">gunler</span>, holidays <span class="op">=</span> <span class="va">tr_holidays</span><span class="op">$</span><span class="va">date</span><span class="op">)</span></span></code></pre>
+<pre class="sourceCode r"><code class="sourceCode r"><span><span class="va">days</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html">as.Date</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">&quot;2026-10-23&quot;</span>, <span class="st">&quot;2026-10-24&quot;</span>, <span class="st">&quot;2026-10-25&quot;</span>, <span class="st">&quot;2026-10-29&quot;</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">day_type</span><span class="op">(</span><span class="va">days</span>, holidays <span class="op">=</span> <span class="va">tr_holidays</span><span class="op">$</span><span class="va">date</span><span class="op">)</span></span></code></pre>
 </div>
 <pre><code>[1] weekday  saturday sunday   holiday 
 Levels: weekday saturday sunday holiday</code></pre>
 </div>
-<p>Saatlik EPİAŞ verisinde model şöyle kurulur:</p>
+<p>For the hourly data of EPİAŞ, the operator of the Turkish electricity market, the model is fitted as follows. The columns <code>yuk</code> and <code>tarih</code> hold the load and the date.</p>
 <div class="layout-chunk" data-layout="l-body">
 <div class="sourceCode">
 <pre class="sourceCode r"><code class="sourceCode r"><span><span class="va">epias</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html">readRDS</a></span><span class="op">(</span><span class="st">&quot;data-raw/temiz/epias_yuk.rds&quot;</span><span class="op">)</span></span>
@@ -2795,20 +2798,20 @@ Levels: weekday saturday sunday holiday</code></pre>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html">predict</a></span><span class="op">(</span><span class="va">p_tr</span>, n.ahead <span class="op">=</span> <span class="fl">24</span>, level <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">80</span>, <span class="fl">95</span><span class="op">)</span><span class="op">)</span></span></code></pre>
 </div>
 </div>
-<h3 data-number="3.6" id="değerlendirme"><span class="header-section-number">3.6</span> Değerlendirme</h3>
-<p><code>evaluate()</code> serinin son <code>test_days</code> döngüsünü test için ayırır:</p>
+<h3 data-number="3.6" id="evaluation"><span class="header-section-number">3.6</span> Evaluation</h3>
+<p><code>evaluate()</code> holds out the last <code>test_days</code> cycles of the series for testing:</p>
 <ol type="1">
-<li><span class="math inline">\(K\)</span> ve <span class="math inline">\(W\)</span> test öncesindeki döngülerle seçilir.</li>
-<li>Her test döngüsü kendisinden önceki bütün veriyle tahmin edilir. Örneğin 2. test günü tahmin edilirken 1. test gününün gerçek değerleri de kullanılır.</li>
-<li>Kıyas için naive tahmin hesaplanır. Naive tahmin, <code>naive_lag</code> döngü önceki gerçek değerlerdir. Günlük veride <code>naive_lag = 7</code> geçen haftanın aynı günüdür.</li>
-<li>İki tahmin için RMSE ve MAPE hesaplanır:</li>
+<li><span class="math inline">\(K\)</span> and <span class="math inline">\(W\)</span> are chosen with the cycles before the test period.</li>
+<li>Each test cycle is forecasted from all the data before it. For example, when the 2nd test day is forecasted, the observed values of the 1st test day are also used.</li>
+<li>A naive forecast is computed for comparison. The naive forecast is the observed values <code>naive_lag</code> cycles before. For daily cycles, <code>naive_lag = 7</code> is the same day of the previous week.</li>
+<li>RMSE and MAPE are computed for both forecasts:</li>
 </ol>
 <p><span class="math display">\[\text{RMSE} = \sqrt{\frac{1}{n}\sum_{t=1}^{n}\left(y_t - \hat{y}_t\right)^2}, \qquad \text{MAPE} = \frac{100}{n}\sum_{t=1}^{n}\left|\frac{y_t - \hat{y}_t}{y_t}\right|\]</span></p>
-<p>Burada <span class="math inline">\(y_t\)</span> gerçek değer, <span class="math inline">\(\hat{y}_t\)</span> tahmindir.</p>
+<p>Here <span class="math inline">\(y_t\)</span> is the observed value and <span class="math inline">\(\hat{y}_t\)</span> the forecast.</p>
 <ol start="5" type="1">
-<li>Tahmin aralıkları için kapsama oranı hesaplanır: gerçek değerlerin yüzde kaçının aralığın içinde kaldığı. Yüzde 80’lik aralıkta bu oranın 80’e yakın olması beklenir. Aralıkların ortalama genişliği de verilir.</li>
+<li>The coverage of the prediction intervals is computed, that is the percentage of the observed values that fall inside the interval. For the 80% interval this percentage is expected to be close to 80. The mean width of the intervals is also reported.</li>
 </ol>
-<p>Aşağıdaki örnekte <code>nottem</code>’in son 3 yılı test edildi ve naive tahmin olarak bir önceki yıl kullanıldı (<code>naive_lag = 1</code>).</p>
+<p>In the example below, the last 3 years of <code>nottem</code> were tested and the previous year was used as the naive forecast (<code>naive_lag = 1</code>).</p>
 <div class="layout-chunk" data-layout="l-body">
 <div class="sourceCode">
 <pre class="sourceCode r"><code class="sourceCode r"><span><span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu">evaluate</span><span class="op">(</span><span class="va">nottem</span>, test_days <span class="op">=</span> <span class="fl">3</span>, naive_lag <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
@@ -2825,12 +2828,12 @@ Prediction intervals (coverage in %, mean width):
     80    75.00 5.679
     95    80.56 7.143</code></pre>
 </div>
-<p>PSF’nin hatası (RMSE 2,16, MAPE yüzde 3,56) önceki yılı tekrar eden naive tahminin hatasından (RMSE 2,95, MAPE yüzde 4,63) düşük. Kapsama oranı yüzde 80’lik aralıkta yüzde 75,00, yüzde 95’lik aralıkta yüzde 80,56. Üç yıllık test dönemi 36 değer içerdiği için bu oranlar ancak kaba bir fikir veriyor.</p>
-<h2 data-number="4" id="uygulamalar"><span class="header-section-number">4</span> Uygulamalar</h2>
-<h3 data-number="4.1" id="veri-setleri"><span class="header-section-number">4.1</span> Veri setleri</h3>
-<p>Paket üç elektrik yükü verisiyle test edildi (Tablo <a href="#tab:veriler">3</a>). Veriler paketin <code>data-raw/</code> klasöründeki script’lerle hazırlandı. Her script üç şeyi kontrol eder: her günde eksiksiz değer var (saatlik veride 24, yarım saatlik veride 48), tekrar eden saat yok ve eksik değer yok.</p>
+<p>The error of PSF (RMSE 2.16, MAPE 3.56%) is lower than the error of the naive forecast that repeats the previous year (RMSE 2.95, MAPE 4.63%). The coverage is 75.00% for the 80% interval and 80.56% for the 95% interval. The three test years contain only 36 values, so these percentages give only a rough idea.</p>
+<h2 data-number="4" id="applications"><span class="header-section-number">4</span> Applications</h2>
+<h3 data-number="4.1" id="datasets"><span class="header-section-number">4.1</span> Datasets</h3>
+<p>The package was tested on three electricity load datasets (Table <a href="#tab:datasets">3</a>). The data were prepared with the scripts in the <code>data-raw/</code> folder of the package. Each script checks three things: every day has all of its values (24 for hourly data and 48 for data recorded every 30 minutes), no hour is repeated and no value is missing.</p>
 <table>
-<caption><span id="tab:veriler">Tablo 3: </span> Uygulamada kullanılan veri setleri.</caption>
+<caption><span id="tab:datasets">Table 3: </span> Datasets used in the application.</caption>
 <colgroup>
 <col style="width: 17%" />
 <col style="width: 15%" />
@@ -2841,106 +2844,106 @@ Prediction intervals (coverage in %, mean width):
 </colgroup>
 <thead>
 <tr class="header">
-<th style="text-align: left;">Veri</th>
-<th style="text-align: left;">Bölge</th>
-<th style="text-align: left;">Dönem</th>
-<th style="text-align: left;">Gün</th>
-<th style="text-align: left;">Günlük değer</th>
-<th style="text-align: left;">Kaynak</th>
+<th style="text-align: left;">Data</th>
+<th style="text-align: left;">Region</th>
+<th style="text-align: left;">Period</th>
+<th style="text-align: left;">Days</th>
+<th style="text-align: left;">Values per day</th>
+<th style="text-align: left;">Source</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;">Gerçek Zamanlı Tüketim</td>
+<td style="text-align: left;">Real Time Consumption</td>
 <td style="text-align: left;">Türkiye</td>
-<td style="text-align: left;">1 Ocak 2016 ile 12 Ekim 2026</td>
-<td style="text-align: left;">3.938</td>
+<td style="text-align: left;">1 January 2016 to 12 October 2026</td>
+<td style="text-align: left;">3,938</td>
 <td style="text-align: left;">24</td>
 <td style="text-align: left;"><span class="citation" data-cites="epias">Enerji Piyasaları İşletme A.Ş. (<a href="#ref-epias" role="doc-biblioref">2026</a>)</span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>vic_elec</code></td>
-<td style="text-align: left;">Avustralya, Victoria</td>
-<td style="text-align: left;">1 Ocak 2012 ile 30 Aralık 2014</td>
-<td style="text-align: left;">1.095</td>
+<td style="text-align: left;">Australia, Victoria</td>
+<td style="text-align: left;">1 January 2012 to 30 December 2014</td>
+<td style="text-align: left;">1,095</td>
 <td style="text-align: left;">48</td>
 <td style="text-align: left;"><span class="citation" data-cites="R-tsibbledata">O’Hara-Wild et al. (<a href="#ref-R-tsibbledata" role="doc-biblioref">2022</a>)</span></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><code>taylor</code></td>
-<td style="text-align: left;">İngiltere ve Galler</td>
-<td style="text-align: left;">5 Haziran ile 27 Ağustos 2000</td>
+<td style="text-align: left;">England and Wales</td>
+<td style="text-align: left;">5 June to 27 August 2000</td>
 <td style="text-align: left;">84</td>
 <td style="text-align: left;">48</td>
 <td style="text-align: left;"><span class="citation" data-cites="taylor2003">Taylor (<a href="#ref-taylor2003" role="doc-biblioref">2003</a>)</span>, <span class="citation" data-cites="hyndman2008forecast">Hyndman and Khandakar (<a href="#ref-hyndman2008forecast" role="doc-biblioref">2008</a>)</span></td>
 </tr>
 </tbody>
 </table>
-<p><code>vic_elec</code> Melbourne yerel saatiyle kaydedilmiş. Bu yüzden yaz saatine geçilen günde 46, kış saatine dönülen günde 50 değer var. Seri, yaz saati uygulanmayan AEST saatine (UTC+10) çevrildi ve her gün 48 değer oldu. Avustralya elektrik piyasası da bu saati kullanıyor.</p>
-<p>Türkiye 27 Mart 2016’da yaz saatine geçti ve bu gün 23 saat sürdü. EPİAŞ verisinde bu günün 02:00 değeri 0, 04:00 değeri ise iki kez yazılmış. 0 eksik değer sayıldı, tekrar eden satır silindi, 02:00 ve 03:00 değerleri doğrusal interpolasyonla dolduruldu.</p>
-<p>EPİAŞ’ın ertesi gün için yayımladığı Yük Tahmin Planı da indirildi. Planda beş gün eksik ya da sıfır olduğu için bu günler eksik bırakıldı. Plan gerçek tüketimden ortalama yüzde 2,8 sapıyor (MAPE). psfplus Türkiye verisinde bu planla da karşılaştırıldı.</p>
-<h3 data-number="4.2" id="sonuçlar"><span class="header-section-number">4.2</span> Sonuçlar</h3>
-<p>Her veride son 28 gün test edildi. Bu günler Türkiye verisinde 15 Eylül ile 12 Ekim 2026, Victoria verisinde 3 ile 30 Aralık 2014, İngiltere ve Galler verisinde 31 Temmuz ile 27 Ağustos 2000 arasıdır. Yöntem <code>evaluate()</code> ile aynıdır. <span class="math inline">\(K\)</span> ve <span class="math inline">\(W\)</span> test öncesindeki günlerle seçildi, sonra her test günü kendisinden önceki bütün günlerle tahmin edildi. PSF 0.5 de aynı yöntemle ve kendi <span class="math inline">\(K\)</span> ve <span class="math inline">\(W\)</span> seçimiyle çalıştırıldı. Takvimsiz psfplus <code>dates</code> verilmeden, takvimli psfplus <code>dates</code> ve tatil günleri (<code>holidays</code>) verilerek kuruldu. Tatiller Türkiye için <code>tr_holidays</code> verisinden, Victoria için verinin kendi tatil sütunundan alındı. Naive tahmin geçen haftanın aynı günüdür. Sonuçlar Tablo <a href="#tab:sonuc">4</a>’te. Bunları üreten script paketin <code>karsilastirma/sonuclar.R</code> dosyasındadır.</p>
-<p>PSF 0.5 k-means’i tek başlangıçla çalıştırdığı için sonucu çalıştırmadan çalıştırmaya değişebilir. Bu yüzden PSF 0.5 on kez çalıştırıldı ve tabloya ortalaması yazıldı. Bu verilerde fark küçüktü: aynı verideki on çalıştırmanın MAPE değerleri arasındaki fark en çok 0,20 puan. psfplus her çalıştırmada aynı sonucu verir.</p>
+<p><code>vic_elec</code> was recorded in Melbourne local time. So the day when daylight saving time starts has 46 values and the day when it ends has 50. The series was converted to AEST (UTC+10), which does not use daylight saving time, and every day then had 48 values. The Australian electricity market also uses this time.</p>
+<p>Türkiye switched to daylight saving time on 27 March 2016, and this day lasted 23 hours. In the EPİAŞ data, the 02:00 value of this day is 0 and the 04:00 value is written twice. The 0 was treated as missing, the repeated row was removed and the values for 02:00 and 03:00 were filled by linear interpolation.</p>
+<p>The Load Estimation Plan, which EPİAŞ publishes for the next day, was also downloaded. Five days of the plan are missing or zero, so these days were left missing. The plan deviates from the actual consumption by 2.8% on average (MAPE). psfplus was also compared with this plan on the data from Türkiye.</p>
+<h3 data-number="4.2" id="results"><span class="header-section-number">4.2</span> Results</h3>
+<p>The last 28 days of each dataset were tested. These are the days from 15 September to 12 October 2026 for Türkiye, from 3 to 30 December 2014 for Victoria and from 31 July to 27 August 2000 for England and Wales. The method is the same as in <code>evaluate()</code>. <span class="math inline">\(K\)</span> and <span class="math inline">\(W\)</span> were chosen with the days before the test period, and then each test day was forecasted from all the days before it. PSF 0.5 was also run with the same method and its own choice of <span class="math inline">\(K\)</span> and <span class="math inline">\(W\)</span>. psfplus without calendar was fitted without <code>dates</code>, and psfplus with calendar was fitted with <code>dates</code> and the holidays (<code>holidays</code>). The holidays were taken from the <code>tr_holidays</code> data for Türkiye and from the holiday column of the data for Victoria. The naive forecast is the same day of the previous week. The results are in Table <a href="#tab:results">4</a>. The script that produces them is in the file <code>karsilastirma/sonuclar.R</code> of the package.</p>
+<p>PSF 0.5 runs k-means with a single start, so its result can change from run to run. Therefore PSF 0.5 was run ten times and the table shows the mean. The differences were small on these data: the MAPE values of the ten runs on the same dataset differed by at most 0.20 percentage points. In psfplus, k-means runs with a hundred starts through the <code>nstart</code> argument (default 100) and the best clustering is kept. Therefore psfplus gives the same result in every run.</p>
 <div class="layout-chunk" data-layout="l-body">
 <table>
-<caption><span id="tab:sonuc">Tablo 4: </span><span id="tab:sonuc">Tablo 5: </span> Son 28 günün tahmin hataları. RMSE MW cinsinden, MAPE ve kapsama oranı yüzde olarak. Kapsama oranı psfplus’ın yüzde 80 ve yüzde 95’lik tahmin aralıkları için. PSF 0.5 satırları on çalıştırmanın ortalamasıdır.</caption>
+<caption><span id="tab:results">Table 4: </span><span id="tab:results">Table 5: </span> Forecast errors over the last 28 days. RMSE is in MW, MAPE and coverage in percent. The coverage refers to the 80% and 95% prediction intervals of psfplus. The PSF 0.5 rows are the means of ten runs.</caption>
 <colgroup>
-<col style="width: 24%" />
-<col style="width: 22%" />
-<col style="width: 12%" />
+<col style="width: 20%" />
+<col style="width: 28%" />
 <col style="width: 11%" />
+<col style="width: 10%" />
 <col style="width: 14%" />
 <col style="width: 14%" />
 </colgroup>
 <thead>
 <tr class="header">
-<th style="text-align: left;">Veri</th>
-<th style="text-align: left;">Yöntem</th>
+<th style="text-align: left;">Data</th>
+<th style="text-align: left;">Method</th>
 <th style="text-align: right;">RMSE (MW)</th>
 <th style="text-align: right;">MAPE (%)</th>
-<th style="text-align: right;">Kapsama %80</th>
-<th style="text-align: right;">Kapsama %95</th>
+<th style="text-align: right;">Coverage 80%</th>
+<th style="text-align: right;">Coverage 95%</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">Türkiye</td>
 <td style="text-align: left;">PSF 0.5</td>
-<td style="text-align: right;">2.505</td>
-<td style="text-align: right;">4,48</td>
+<td style="text-align: right;">2,505</td>
+<td style="text-align: right;">4.48</td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"></td>
-<td style="text-align: left;">psfplus takvimsiz</td>
-<td style="text-align: right;">2.423</td>
-<td style="text-align: right;">4,18</td>
-<td style="text-align: right;">89,0</td>
-<td style="text-align: right;">96,4</td>
+<td style="text-align: left;">psfplus without calendar</td>
+<td style="text-align: right;">2,423</td>
+<td style="text-align: right;">4.18</td>
+<td style="text-align: right;">89.0</td>
+<td style="text-align: right;">96.4</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"></td>
-<td style="text-align: left;">psfplus takvimli</td>
-<td style="text-align: right;">1.960</td>
-<td style="text-align: right;">3,80</td>
-<td style="text-align: right;">85,1</td>
-<td style="text-align: right;">97,3</td>
+<td style="text-align: left;">psfplus with calendar</td>
+<td style="text-align: right;">1,960</td>
+<td style="text-align: right;">3.80</td>
+<td style="text-align: right;">85.1</td>
+<td style="text-align: right;">97.3</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"></td>
 <td style="text-align: left;">Naive</td>
-<td style="text-align: right;">1.779</td>
-<td style="text-align: right;">3,77</td>
+<td style="text-align: right;">1,779</td>
+<td style="text-align: right;">3.77</td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"></td>
-<td style="text-align: left;">EPİAŞ planı</td>
+<td style="text-align: left;">EPİAŞ plan</td>
 <td style="text-align: right;">917</td>
-<td style="text-align: right;">1,88</td>
+<td style="text-align: right;">1.88</td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 </tr>
@@ -2948,105 +2951,107 @@ Prediction intervals (coverage in %, mean width):
 <td style="text-align: left;">Victoria</td>
 <td style="text-align: left;">PSF 0.5</td>
 <td style="text-align: right;">471</td>
-<td style="text-align: right;">7,86</td>
+<td style="text-align: right;">7.86</td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"></td>
-<td style="text-align: left;">psfplus takvimsiz</td>
+<td style="text-align: left;">psfplus without calendar</td>
 <td style="text-align: right;">502</td>
-<td style="text-align: right;">8,10</td>
-<td style="text-align: right;">69,6</td>
-<td style="text-align: right;">88,2</td>
+<td style="text-align: right;">8.10</td>
+<td style="text-align: right;">69.6</td>
+<td style="text-align: right;">88.2</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"></td>
-<td style="text-align: left;">psfplus takvimli</td>
+<td style="text-align: left;">psfplus with calendar</td>
 <td style="text-align: right;">380</td>
-<td style="text-align: right;">6,31</td>
-<td style="text-align: right;">74,7</td>
-<td style="text-align: right;">85,4</td>
+<td style="text-align: right;">6.31</td>
+<td style="text-align: right;">74.7</td>
+<td style="text-align: right;">85.4</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"></td>
 <td style="text-align: left;">Naive</td>
 <td style="text-align: right;">527</td>
-<td style="text-align: right;">8,87</td>
+<td style="text-align: right;">8.87</td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">İngiltere ve Galler</td>
+<td style="text-align: left;">England and Wales</td>
 <td style="text-align: left;">PSF 0.5</td>
-<td style="text-align: right;">1.885</td>
-<td style="text-align: right;">4,45</td>
+<td style="text-align: right;">1,885</td>
+<td style="text-align: right;">4.45</td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"></td>
-<td style="text-align: left;">psfplus takvimsiz</td>
-<td style="text-align: right;">1.057</td>
-<td style="text-align: right;">2,68</td>
-<td style="text-align: right;">64,9</td>
-<td style="text-align: right;">70,0</td>
+<td style="text-align: left;">psfplus without calendar</td>
+<td style="text-align: right;">1,057</td>
+<td style="text-align: right;">2.68</td>
+<td style="text-align: right;">64.9</td>
+<td style="text-align: right;">70.0</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"></td>
-<td style="text-align: left;">psfplus takvimli</td>
-<td style="text-align: right;">1.057</td>
-<td style="text-align: right;">2,68</td>
-<td style="text-align: right;">64,9</td>
-<td style="text-align: right;">70,0</td>
+<td style="text-align: left;">psfplus with calendar</td>
+<td style="text-align: right;">1,057</td>
+<td style="text-align: right;">2.68</td>
+<td style="text-align: right;">64.9</td>
+<td style="text-align: right;">70.0</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"></td>
 <td style="text-align: left;">Naive</td>
 <td style="text-align: right;">774</td>
-<td style="text-align: right;">2,15</td>
+<td style="text-align: right;">2.15</td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>Türkiye verisinde takvimli psfplus’ın MAPE’si yüzde 3,80. Bu hata PSF 0.5’ten (yüzde 4,48) ve takvimsiz psfplus’tan (yüzde 4,18) düşük. Naive tahminin MAPE’si (yüzde 3,77) takvimli psfplus’la neredeyse aynı, RMSE’si ise daha düşük (1.779 ve 1.960 MW). RMSE büyük hataları daha çok cezalandırır ve psfplus’ın büyük hataları test döneminin ilk günlerinde. Yaz sonunda yük her hafta düştü: 18 Ağustos ile 12 Ekim arasında haftalık ortalama 47.352 MW’tan 38.230 MW’a indi. 15 ile 20 Eylül arasındaki ilk altı test gününde komşu günlerin yaklaşık dörtte üçü Temmuz ve Ağustos günleriydi. Bu günlerde tahminler ortalama 2.967 MW yüksek kaldı ve MAPE yüzde 5,13 ile 9,45 arasında oldu. İkinci ve üçüncü haftada takvimli psfplus’ın MAPE’si yüzde 2,35 ve 2,80, naive tahminin yüzde 3,78 ve 4,19. En iyi sonucu yüzde 1,88 ile EPİAŞ’ın Yük Tahmin Planı verdi. Planın bu dört haftadaki hatası bütün dönemdeki ortalamasından (yüzde 2,8) da düşük. psfplus sadece geçmiş yük değerlerini kullanıyor ve bu planın gerisinde kaldı.</p>
-<p>Victoria verisinde takvim bilgisi en büyük farkı yarattı. Takvimli psfplus’ın MAPE’si yüzde 6,31, takvimsiz psfplus’ınki yüzde 8,10. Test dönemindeki 25 ve 26 Aralık tatil günleridir. Bu iki günde takvimsiz psfplus’ın MAPE’si yüzde 19,15, takvimli psfplus’ınki yüzde 14,22. Takvimsiz psfplus PSF 0.5’ten de (yüzde 7,86) kötü. Bunun nedeni pencere boyutu. Takvimsiz psfplus test öncesindeki 28 güne bakarak <span class="math inline">\(W\)</span> = 6 seçti. Dizi uzadıkça geçmişte daha az tekrarlanır. Bu yüzden 28 test gününün 12 tanesinde 5’ten az komşu vardı ve tahmin bu birkaç güne dayandı. PSF 0.5 on çalıştırmanın 9 tanesinde <span class="math inline">\(K\)</span> = 3 ve <span class="math inline">\(W\)</span> = 3 seçti, takvimli psfplus da <span class="math inline">\(W\)</span> = 3 seçti.</p>
-<p>İngiltere ve Galler verisinde psfplus’ın MAPE’si yüzde 2,68, PSF 0.5’inki yüzde 4,45. En iyi sonucu yüzde 2,15 ile naive tahmin verdi. Bu veride tatil yok. <span class="math inline">\(K\)</span> = 2 ile kümeler hafta içi ve hafta sonu günlerini zaten ayırıyor. Bu yüzden son 5 günün küme dizisi tahmin edilen günün tipini de belirliyor ve takvim bilgisi sonucu değiştirmedi. psfplus’ın MAPE’si test döneminin ilk haftasında yüzde 5,47, sonraki üç haftada yüzde 1,52 ile 1,87 arasında. 31 Temmuz ile 6 Ağustos arasındaki bu ilk haftada ortalama yük 28.198 MW, test öncesindeki günlerin ortalamasından (29.772 MW) yüzde 5 düşük. Komşu günler bu daha yüksek dönemden geldiği için psfplus o haftanın yükünü ortalama 1.532 MW yüksek tahmin etti. Test döneminden önceki hafta da düşük olduğu için (ortalama 28.520 MW) naive tahminin ilk haftadaki MAPE’si yüzde 1,52. İkinci ve üçüncü haftada psfplus naive tahminden iyi.</p>
-<p>Takvimli psfplus’ın yüzde 80’lik aralıklarının kapsama oranı Türkiye verisinde yüzde 85,1, Victoria verisinde yüzde 74,7, İngiltere ve Galler verisinde yüzde 64,9. Türkiye verisinde oran 80’in biraz üstünde, Victoria verisinde biraz altında. İngiltere ve Galler verisinde oranı yine ilk hafta düşürüyor. Bu haftada kapsama oranı yüzde 13,4, sonraki üç haftada yüzde 70,5 ile 93,2 arasında.</p>
-<h2 data-number="5" id="sonuç"><span class="header-section-number">5</span> Sonuç</h2>
-<p>psfplus’ın bu sürümü PSF 0.5’teki dört sorunu düzeltiyor ve dört yenilik ekliyor:</p>
+<p>On the data from Türkiye, the MAPE of psfplus with calendar is 3.80%. This error is lower than those of PSF 0.5 (4.48%) and psfplus without calendar (4.18%). The MAPE of the naive forecast (3.77%) is almost the same as that of psfplus with calendar, but its RMSE is lower (1,779 and 1,960 MW). RMSE penalizes large errors more, and the large errors of psfplus are in the first days of the test period. The load fell every week at the end of the summer. Between 18 August and 12 October the weekly mean dropped from 47,352 MW to 38,230 MW. In the first six test days, from 15 to 20 September, about three quarters of the neighbor days were days in July and August. On these days the forecasts were on average 2,967 MW too high and the MAPE was between 5.13% and 9.45%. In the second and third weeks, the MAPE of psfplus with calendar was 2.35% and 2.80%, and that of the naive forecast was 3.78% and 4.19%. The best result, 1.88%, came from the Load Estimation Plan of EPİAŞ. The error of the plan over these four weeks is even lower than its mean over the whole period (2.8%). psfplus uses only past load values and stayed behind this plan.</p>
+<p>On the data from Victoria, calendar information made the largest difference. The MAPE of psfplus with calendar is 6.31%, and that of psfplus without calendar is 8.10%. The test period contains two holidays, 25 and 26 December. On these two days the MAPE of psfplus without calendar was 19.15% and that of psfplus with calendar was 14.22%. psfplus without calendar is even worse than PSF 0.5 (7.86%). The reason is the window size. Looking at the 28 days before the test period, psfplus without calendar chose <span class="math inline">\(W\)</span> = 6. The longer the sequence, the less often it occurs in the past. So 12 of the 28 test days had fewer than 5 neighbors, and their forecasts relied on these few days. PSF 0.5 chose <span class="math inline">\(K\)</span> = 3 and <span class="math inline">\(W\)</span> = 3 in 9 of the ten runs, and psfplus with calendar also chose <span class="math inline">\(W\)</span> = 3.</p>
+<p>On the data from England and Wales, the MAPE of psfplus is 2.68% and that of PSF 0.5 is 4.45%. The best result, 2.15%, came from the naive forecast. There are no holidays in these data. With <span class="math inline">\(K\)</span> = 2 the clusters already separate weekdays from weekend days. So the cluster sequence of the last 5 days also determines the type of the forecasted day, and calendar information did not change the result. The MAPE of psfplus was 5.47% in the first week of the test period and between 1.52% and 1.87% in the next three weeks. In this first week, from 31 July to 6 August, the mean load was 28,198 MW, 5% lower than the mean of the days before the test period (29,772 MW). Since the neighbor days came from this higher period, psfplus forecasted the load of that week on average 1,532 MW too high. The week before the test period was also low (28,520 MW on average), so the MAPE of the naive forecast in the first week was 1.52%. In the second and third weeks psfplus was better than the naive forecast.</p>
+<p>The coverage of the 80% intervals of psfplus with calendar is 85.1% on the data from Türkiye, 74.7% on Victoria and 64.9% on England and Wales. On the data from Türkiye the coverage is slightly above 80 and on Victoria slightly below. On England and Wales the first week again pulls it down. In this week the coverage was 13.4%, and in the next three weeks it was between 70.5% and 93.2%.</p>
+<h2 data-number="5" id="conclusion"><span class="header-section-number">5</span> Conclusion</h2>
+<p>This version of psfplus fixes the four problems of PSF 0.5 and adds four new features:</p>
 <ol type="1">
-<li><strong>Değerlendirme.</strong> <code>evaluate()</code> son günleri o güne kadarki veriyle tahmin edip RMSE, MAPE ve aralıkların kapsama oranını hesaplıyor.</li>
-<li><strong><span class="math inline">\(W\)</span> seçimi.</strong> <span class="math inline">\(W\)</span> son güne göre değil, son 28 günün ortalama hatasına göre seçiliyor.</li>
-<li><strong>Tahmin aralığı.</strong> Eşleşen günlerin her saatteki kantilleri, az komşu varsa son günlerin hataları aralığı veriyor.</li>
-<li><strong>Takvim bilgisi.</strong> Ortalamaya sadece tahmin edilen günle aynı tipteki günler giriyor.</li>
+<li><strong>Evaluation.</strong> <code>evaluate()</code> forecasts the last days from the data up to each day and computes RMSE, MAPE and the coverage of the intervals.</li>
+<li><strong>Choice of <span class="math inline">\(W\)</span>.</strong> <span class="math inline">\(W\)</span> is chosen by the mean error over the last 28 days instead of the last day.</li>
+<li><strong>Prediction intervals.</strong> The quantiles of the matched days at each hour give the interval, or the errors of the last days when there are few neighbors.</li>
+<li><strong>Calendar information.</strong> Only the days of the same type as the forecasted day enter the mean.</li>
 </ol>
-<p>Paket üç elektrik yükü verisinin son 28 gününde test edildi. Takvimli psfplus üç veride de PSF 0.5’ten düşük hata verdi. Takvim bilgisi en çok, test döneminde iki tatil günü olan Victoria verisinde işe yaradı. Geçen haftanın aynı gününü tekrar eden naive tahmin Türkiye verisinde MAPE’de psfplus’a yakın, RMSE’de ondan iyi. İngiltere ve Galler verisinde iki ölçüde de psfplus’tan iyi. Türkiye verisinde en iyi sonucu EPİAŞ’ın Yük Tahmin Planı verdi. psfplus sadece geçmiş yük değerlerini kullanıyor. Türkiye ile İngiltere ve Galler verilerinin ilk test günlerinde olduğu gibi yük düştüğünde, geçmişten gelen komşu günler bu düşüşü yansıtmıyor ve tahmin yüksek kalıyor.</p>
+<p>The package was tested on the last 28 days of three electricity load datasets. psfplus with calendar had lower errors than PSF 0.5 on all three. Calendar information helped most on the Victoria data, which has two holidays in the test period. The naive forecast that repeats the same day of the previous week was close to psfplus in MAPE and better in RMSE on the data from Türkiye. On England and Wales it was better than psfplus in both measures. On the data from Türkiye the best result came from the Load Estimation Plan of EPİAŞ. psfplus uses only past load values. When the load falls, as in the first test days of the data from Türkiye and from England and Wales, the neighbor days from the past do not reflect this fall and the forecast stays too high.</p>
+<h2 class="unnumbered" id="acknowledgements">Acknowledgements</h2>
+<p>Claude Opus 5.5 by Anthropic was used to help write the R code of the package. It was used for writing the code and fixing syntax errors.</p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode r distill-force-highlighting-css"><code class="sourceCode r"></code></pre></div>
 <h3 class="appendix" data-number="5.1" id="cran-packages-used"><span class="header-section-number">5.1</span> CRAN packages used</h3>
-<p><a href="https://cran.r-project.org/package=PSF">PSF</a>, <a href="https://cran.r-project.org/package=data.table">data.table</a>, <a href="https://cran.r-project.org/package=cluster">cluster</a></p>
+<p><a href="https://cran.r-project.org/package=forecast">forecast</a>, <a href="https://cran.r-project.org/package=PSF">PSF</a>, <a href="https://cran.r-project.org/package=data.table">data.table</a>, <a href="https://cran.r-project.org/package=cluster">cluster</a></p>
 <h3 class="appendix" data-number="5.2" id="cran-task-views-implied-by-cited-packages"><span class="header-section-number">5.2</span> CRAN Task Views implied by cited packages</h3>
 <p><a href="https://cran.r-project.org/view=TimeSeries">TimeSeries</a></p>
 <div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
 <div id="ref-R-data.table" class="csl-entry" role="listitem">
-T. Barrett, M. Dowle, A. Srinivasan, J. Gorecki, M. Chirico, T. Hocking, B. Schwendinger and I. Krylov. <em><span class="nocase">data.table</span>: Extension of ‘data.frame‘.</em> 2026. URL <a href="https://CRAN.R-project.org/package=data.table">https://CRAN.R-project.org/package=data.table</a>. R package version 1.18.6.1.
+T. Barrett, M. Dowle, A. Srinivasan, J. Gorecki, M. Chirico, T. Hocking, B. Schwendinger and I. Krylov. <em><span class="nocase">data.table</span>: Extension of <span>“<span class="nocase">data.frame</span>.”</span></em> 2026. URL <a href="https://CRAN.R-project.org/package=data.table">https://CRAN.R-project.org/package=data.table</a>. R package version 1.18.6.1.
 </div>
 <div id="ref-bokde2017psf" class="csl-entry" role="listitem">
 N. Bokde, G. Asencio-Cortés, F. Martínez-Álvarez and K. Kulat. <span>PSF</span>: Introduction to <span>R</span> package for pattern sequence based forecasting algorithm. <em>The R Journal</em>, 9(1): 324–333, 2017. URL <a href="https://doi.org/10.32614/RJ-2017-021">https://doi.org/10.32614/RJ-2017-021</a>.
 </div>
 <div id="ref-epias" class="csl-entry" role="listitem">
-Enerji Piyasaları İşletme A.Ş. <span>EPİAŞ Şeffaflık Platformu</span>: <span>Gerçek Zamanlı Tüketim</span> ve <span>Yük Tahmin Planı</span>. 2026. URL <a href="https://seffaflik.epias.com.tr">https://seffaflik.epias.com.tr</a>. Erişim tarihi: 13 Ekim 2026.
+Enerji Piyasaları İşletme A.Ş. <span>EPİAŞ Transparency Platform</span>: <span>Real Time Consumption</span> and <span>Load Estimation Plan</span>. 2026. URL <a href="https://seffaflik.epias.com.tr">https://seffaflik.epias.com.tr</a>. Accessed 13 October 2026.
 </div>
 <div id="ref-hyndman2008forecast" class="csl-entry" role="listitem">
-R. J. Hyndman and Y. Khandakar. Automatic time series forecasting: The <span class="nocase">forecast</span> package for <span>R</span>. <em>Journal of Statistical Software</em>, 27(3): 2008. URL <a href="https://doi.org/10.18637/jss.v027.i03">https://doi.org/10.18637/jss.v027.i03</a>.
+R. J. Hyndman and Y. Khandakar. Automatic time series forecasting: The <span class="nocase">forecast</span> package for <span>R</span>. <em>Journal of Statistical Software</em>, 27(3): 1–22, 2008. URL <a href="https://doi.org/10.18637/jss.v027.i03">https://doi.org/10.18637/jss.v027.i03</a>.
 </div>
 <div id="ref-koprinska2013" class="csl-entry" role="listitem">
-I. Koprinska, M. Rana, A. Troncoso and F. Martínez-Álvarez. Combining pattern sequence similarity with neural networks for forecasting electricity demand time series. In <em><span class="nocase">The 2013 International Joint Conference on Neural Networks (IJCNN)</span></em>, 2013. IEEE. URL <a href="https://doi.org/10.1109/IJCNN.2013.6706838">https://doi.org/10.1109/IJCNN.2013.6706838</a>.
+I. Koprinska, M. Rana, A. Troncoso and F. Martínez-Álvarez. Combining pattern sequence similarity with neural networks for forecasting electricity demand time series. In <em><span class="nocase">The 2013 International Joint Conference on Neural Networks (IJCNN)</span></em>, pages. 1–8 2013. IEEE. URL <a href="https://doi.org/10.1109/IJCNN.2013.6706838">https://doi.org/10.1109/IJCNN.2013.6706838</a>.
 </div>
 <div id="ref-R-cluster" class="csl-entry" role="listitem">
-M. Maechler, P. Rousseeuw, A. Struyf and M. Hubert. <em><span class="nocase">cluster</span>: &quot;Finding groups in data&quot;: Cluster analysis extended <span>Rousseeuw</span> et al.</em> 2026. URL <a href="https://CRAN.R-project.org/package=cluster">https://CRAN.R-project.org/package=cluster</a>. R package version 2.1.8.2.
+M. Maechler, P. Rousseeuw, A. Struyf, M. Hubert and K. Hornik. <em><span class="nocase">cluster</span>: Cluster analysis basics and extensions.</em> 2026. URL <a href="https://CRAN.R-project.org/package=cluster">https://CRAN.R-project.org/package=cluster</a>. R package version 2.1.8.2.
 </div>
 <div id="ref-martinez2011energy" class="csl-entry" role="listitem">
 F. Martínez-Álvarez, A. Troncoso, J. C. Riquelme and J. S. Aguilar-Ruiz. Energy time series forecasting based on pattern sequence similarity. <em><span>IEEE</span> Transactions on Knowledge and Data Engineering</em>, 23(8): 1230–1243, 2011. URL <a href="https://doi.org/10.1109/TKDE.2010.227">https://doi.org/10.1109/TKDE.2010.227</a>.
@@ -3055,7 +3060,7 @@ F. Martínez-Álvarez, A. Troncoso, J. C. Riquelme and J. S. Aguilar-Ruiz. Energ
 F. Martínez-Álvarez, A. Troncoso, J. C. Riquelme and J. S. Aguilar-Ruiz. <span>LBF</span>: A labeled-based forecasting algorithm and its application to electricity price time series. In <em><span class="nocase">2008 Eighth IEEE International Conference on Data Mining</span></em>, pages. 453–461 2008. IEEE. URL <a href="https://doi.org/10.1109/ICDM.2008.129">https://doi.org/10.1109/ICDM.2008.129</a>.
 </div>
 <div id="ref-R-tsibbledata" class="csl-entry" role="listitem">
-M. O’Hara-Wild, R. Hyndman, E. Wang and R. Godahewa. <em><span class="nocase">tsibbledata</span>: Diverse datasets for <span class="nocase">tsibble</span>.</em> 2022. URL <a href="https://CRAN.R-project.org/package=tsibbledata">https://CRAN.R-project.org/package=tsibbledata</a>. R package version 0.4.1.
+M. O’Hara-Wild, R. Hyndman, E. Wang and R. Godahewa. <em><span class="nocase">tsibbledata</span>: Diverse datasets for <span>“<span class="nocase">tsibble</span>.”</span></em> 2022. URL <a href="https://CRAN.R-project.org/package=tsibbledata">https://CRAN.R-project.org/package=tsibbledata</a>. R package version 0.4.1.
 </div>
 <div id="ref-perezchacon2020" class="csl-entry" role="listitem">
 R. Pérez-Chacón, G. Asencio-Cortés, F. Martínez-Álvarez and A. Troncoso. Big data time series forecasting based on pattern sequence similarity and its application to the electricity demand. <em>Information Sciences</em>, 540: 160–174, 2020. URL <a href="https://doi.org/10.1016/j.ins.2020.06.014">https://doi.org/10.1016/j.ins.2020.06.014</a>.
@@ -3094,11 +3099,11 @@ J. W. Taylor. Short-term electricity demand forecasting using double seasonal ex
 <p>Text and figures are licensed under Creative Commons Attribution <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The figures that have been reused from other sources don&#39;t fall under this license and can be recognized by a note in their caption: &quot;Figure from ...&quot;.</p>
 <h3 id="citation">Citation</h3>
 <p>For attribution, please cite this work as</p>
-<pre class="citation-appendix short">Akca, &quot;psfplus: Elektrik Yükü Tahmini için PSF Tabanlı Bir R Paketi&quot;, The R Journal, 2026</pre>
+<pre class="citation-appendix short">Akca, &quot;psfplus: A New R Package Based on PSF&quot;, The R Journal, 2026</pre>
 <p>BibTeX citation</p>
 <pre class="citation-appendix long">@article{psfplus,
   author = {Akca, Oğulcan},
-  title = {psfplus: Elektrik Yükü Tahmini için PSF Tabanlı Bir R Paketi},
+  title = {psfplus: A New R Package Based on PSF},
   journal = {The R Journal},
   year = {2026},
   issn = {2073-4859},
