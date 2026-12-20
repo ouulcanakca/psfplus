@@ -31,6 +31,9 @@ dec2 <- function(x) format(round(x, 2), nsmall = 2)
 % Moves to the next page when less than #1 of space is left (keeps tables on one page)
 \makeatletter
 \newcommand{\keepspace}[1]{\par\penalty-100\begingroup\setlength{\dimen@}{#1}\dimen@ii\pagegoal\advance\dimen@ii-\pagetotal\ifdim\dimen@>\dimen@ii\ifdim\dimen@ii>\z@\vfil\fi\break\fi\endgroup}
+% Turns the next pandoc table in the same group into a floating table, which is never placed above the point where it is written. Citations in its cells start on the first line of the cell
+\newcommand{\floattable}{\renewenvironment{longtable}[1][]{\floattable@begin}{\bottomrule\noalign{}\end{tabular}\end{table}}\def\endfirsthead##1\endlastfoot{}\let\floattable@citet\citet\def\citet{\leavevmode\floattable@citet}}
+\def\floattable@begin#1\caption#2\tabularnewline{\suppressfloats[t]\begin{table}[tbp]\centering\footnotesize\caption{#2}\begin{tabular}#1}
 \makeatother
 ```
 
@@ -64,6 +67,10 @@ In PSF 0.5, $W$ is chosen by trying the values from 1 to 10. With each value, th
 
 \pkg{psfplus} was started from the code of PSF 0.5. Both packages are licensed under the GPL. The authors of PSF are listed as copyright holders (`cph`) in the DESCRIPTION file of psfplus. The function names are the same as in PSF: `psf()` fits the model, `predict()` makes forecasts and `plot()` draws the series and the forecast. The class of the model, however, is `psfplus` instead of `psf` as in PSF. Since R chooses the `predict()` and `plot()` function to run by the class of the model, each model uses the functions of its own package even when both packages are loaded in the same session. When both packages are attached, `psf()` is the function of the package attached last, and the package is chosen by writing `psfplus::psf()` or `PSF::psf()`. The new arguments and functions are listed in Table \@ref(tab:new).
 
+```{=latex}
+\begingroup\footnotesize
+```
+
 | Feature | Argument or function | Default |
 |:--------|:------------------------|:-----------|
 | Missing values | `psf(na_action = )` | `"drop"` |
@@ -76,12 +83,20 @@ In PSF 0.5, $W$ is chosen by trying the values from 1 to 10. With each value, th
 Table: (\#tab:new) New arguments and functions in psfplus.
 
 ```{=latex}
-\keepspace{26\baselineskip}
+\endgroup
+```
+
+```{=latex}
+\keepspace{24\baselineskip}
 ```
 
 ## Problems in PSF 0.5 and their fixes
 
 Each row of Table \@ref(tab:problems) is the result of running both packages with the same input. The script that produces these results is in the file `karsilastirma/onceki_sonraki.R` of the package.
+
+```{=latex}
+\begingroup\footnotesize
+```
 
 | Input | PSF 0.5 | psfplus |
 |:------|:--------|:--------|
@@ -92,6 +107,10 @@ Each row of Table \@ref(tab:problems) is the result of running both packages wit
 | Measuring forecasts on past days | No function | `evaluate()` |
 
 Table: (\#tab:problems) PSF 0.5 and psfplus with the same input.
+
+```{=latex}
+\endgroup
+```
 
 ## Usage
 
@@ -169,7 +188,7 @@ Here $y_t$ is the observed value and $\hat{y}_t$ the forecast.
 5. The coverage of the prediction intervals is computed, that is the percentage of the observed values that fall inside the interval. For the 80% interval this percentage is expected to be close to 80. The mean width of the intervals is also reported.
 
 ```{=latex}
-\keepspace{20\baselineskip}
+\keepspace{18\baselineskip}
 ```
 
 In the example below, the last 3 years of `nottem` were tested and the previous year was used as the naive forecast (`naive_lag = 1`).
@@ -187,6 +206,10 @@ The error of PSF (RMSE `r dec2(ev$summary$RMSE[1])`, MAPE `r dec2(ev$summary$MAP
 
 The package was tested on three electricity load datasets (Table \@ref(tab:datasets)). The data were prepared with the scripts in the `data-raw/` folder of the package. Each script checks three things: every day has all of its values (24 for hourly data and 48 for data recorded every 30 minutes), no hour is repeated and no value is missing.
 
+```{=latex}
+\begingroup\footnotesize\floattable
+```
+
 | Data | Region | Period | Days | Values per day | Source |
 |:----------|:---------|:-------------|:----|:-----|:----------------|
 | Real Time Consumption | Türkiye | 1 January 2016 to 12 October 2026 | 3,938 | 24 | @epias |
@@ -194,6 +217,10 @@ The package was tested on three electricity load datasets (Table \@ref(tab:datas
 | `taylor` | England and Wales | 5 June to 27 August 2000 | 84 | 48 | @taylor2003, @hyndman2008forecast |
 
 Table: (\#tab:datasets) Datasets used in the application.
+
+```{=latex}
+\endgroup
+```
 
 `vic_elec` was recorded in Melbourne local time. So the day when daylight saving time starts has 46 values and the day when it ends has 50. The series was converted to AEST (UTC+10), which does not use daylight saving time, and every day then had 48 values. The Australian electricity market also uses this time.
 
@@ -246,7 +273,11 @@ The last 28 days of each dataset were tested. These are the days from 15 Septemb
 PSF 0.5 runs k-means with a single start, so its result can change from run to run. Therefore PSF 0.5 was run ten times and the table shows the mean. The differences were small on these data: the MAPE values of the ten runs on the same dataset differed by at most `r dec2(psf05_diff)` percentage points. In psfplus, k-means runs with a hundred starts through the `nstart` argument (default 100) and the best clustering is kept. Therefore psfplus gives the same result in every run.
 
 ```{=latex}
-\keepspace{28\baselineskip}
+\keepspace{20\baselineskip}
+```
+
+```{=latex}
+\begingroup\footnotesize
 ```
 
 ```{r results}
@@ -259,6 +290,10 @@ knitr::kable(data.frame(Data = ifelse(duplicated(sonuc$veri), "", data_en[sonuc$
                         check.names = FALSE, row.names = NULL),
              format = "pipe", align = "llrrrr",
              caption = "(\\#tab:results) Forecast errors over the last 28 days. RMSE is in MW, MAPE and coverage in percent. The coverage refers to the 80% and 95% prediction intervals of psfplus. The PSF 0.5 rows are the means of ten runs.")
+```
+
+```{=latex}
+\endgroup
 ```
 
 On the data from Türkiye, the MAPE of psfplus with calendar is `r m("Türkiye", "psfplus takvimli")`%. This error is lower than those of PSF 0.5 (`r m("Türkiye", "PSF 0.5")`%) and psfplus without calendar (`r m("Türkiye", "psfplus takvimsiz")`%). The MAPE of the naive forecast (`r m("Türkiye", "Naive")`%) is almost the same as that of psfplus with calendar, but its RMSE is lower (`r mw(s("Türkiye", "Naive", "RMSE"))` and `r mw(s("Türkiye", "psfplus takvimli", "RMSE"))` MW). RMSE penalizes large errors more, and the large errors of psfplus are in the first days of the test period. The load fell every week at the end of the summer. Between 18 August and 12 October the weekly mean dropped from `r mw(ep_week[1])` MW to `r mw(ep_week[8])` MW. In the first six test days, from 15 to 20 September, about three quarters of the neighbor days were days in July and August. On these days the forecasts were on average `r mw(mean(tr_first$sapma))` MW too high and the MAPE was between `r dec2(min(tr_first$MAPE))`% and `r dec2(max(tr_first$MAPE))`%. In the second and third weeks, the MAPE of psfplus with calendar was `r dec2(tr_weekly("psfplus takvimli")[2])`% and `r dec2(tr_weekly("psfplus takvimli")[3])`%, and that of the naive forecast was `r dec2(tr_weekly("Naive")[2])`% and `r dec2(tr_weekly("Naive")[3])`%. The best result, `r m("Türkiye", "EPİAŞ planı")`%, came from the Load Estimation Plan of EPİAŞ. The error of the plan over these four weeks is even lower than its mean over the whole period (2.8%). psfplus uses only past load values and stayed behind this plan.
