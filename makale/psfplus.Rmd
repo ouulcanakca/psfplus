@@ -1,6 +1,6 @@
 ---
 title: "psfplus: A New R Package Based on PSF"
-date: "2026-12-08"
+date: "2026-12-21"
 abstract: >
   The PSF (Pattern Sequence based Forecasting) algorithm forecasts the next day from past days that followed the same sequence of day clusters. Its R package PSF 0.5 (2022) has four problems, for example it fails on a single missing value. This work introduces psfplus, which fixes these problems and adds three features and an evaluation function. It chooses the window size by the mean error over the last days, gives prediction intervals and uses only days of the forecasted day's type. The package was tested on the last 28 days of electricity load data from Türkiye, Australia and England and Wales. With calendar information, psfplus outperformed PSF 0.5 on all three datasets. A naive forecast repeating the previous week was close to psfplus on the Turkish data and better on the data from England and Wales. EPİAŞ's own load forecast was the best on the Turkish data.
 draft: true
